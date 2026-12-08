@@ -5,7 +5,10 @@
 **/uploads
 .public-uploads
 .env
+**/.env
 .env.*
+**/.env.*
 !.env.example
+!**/.env.example
 **/*.log
 **/src/test

@@ -41,6 +41,7 @@ services:
           - '~/api/checkouts(?:/|$)'
           - '~/api/orders(?:/|$)'
           - '~/api/reviews(?:/|$)'
+          - '~/api/settlements(?:/|$)'
         strip_path: false
 
   - name: inventory-service
@@ -58,6 +59,23 @@ services:
       - name: shipping-api
         paths:
           - '~/api/shipments(?:/|$)'
+        strip_path: false
+
+  - name: payment-service
+    url: http://payment-service:8088
+    routes:
+      - name: payment-api
+        paths:
+          - '~/api/payments(?:/|$)'
+        strip_path: false
+
+  - name: chat-service
+    url: http://chat-service:8087
+    routes:
+      - name: chat-api
+        paths:
+          - '~/api/ai(?:/|$)'
+          - '~/api/chats(?:/|$)'
         strip_path: false
 
 
@@ -79,6 +97,7 @@ plugins:
         - Authorization
         - Content-Type
         - Idempotency-Key
+        - X-Guest-Id
       credentials: true
       max_age: 3600
 

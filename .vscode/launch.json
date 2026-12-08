@@ -1,0 +1,86 @@
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Current File",
+            "request": "launch",
+            "mainClass": "${file}"
+        },
+        {
+            "type": "java",
+            "name": "ChatServiceApplication",
+            "request": "launch",
+            "mainClass": "com.chatservice.ChatServiceApplication",
+            "projectName": "chat-service",
+            "cwd": "${workspaceFolder}/backend/multivendor/services/chat-service"
+        },
+        {
+            "type": "java",
+            "name": "AuthServiceApplication",
+            "request": "launch",
+            "mainClass": "com.auth_service.AuthServiceApplication",
+            "projectName": "auth-service",
+            "cwd": "${workspaceFolder}/backend/multivendor/services/auth_service"
+        },
+        {
+            "type": "java",
+            "name": "CommonApplication",
+            "request": "launch",
+            "mainClass": "com.common.CommonApplication",
+            "projectName": "common"
+        },
+        {
+            "type": "java",
+            "name": "InventoryServiceApplication",
+            "request": "launch",
+            "mainClass": "com.inventory_service.InventoryServiceApplication",
+            "projectName": "inventory-service"
+        },
+        {
+            "type": "java",
+            "name": "OrderServiceApplication",
+            "request": "launch",
+            "mainClass": "com.order_service.OrderServiceApplication",
+            "projectName": "order_service"
+        },
+        {
+            "type": "java",
+            "name": "ProductServiceApplication",
+            "request": "launch",
+            "mainClass": "com.product_service.ProductServiceApplication",
+            "projectName": "product_service"
+        },
+        {
+            "type": "java",
+            "name": "PaymentServiceApplication",
+            "request": "launch",
+            "mainClass": "com.payment_service.PaymentServiceApplication",
+            "projectName": "payment-service",
+            "cwd": "${workspaceFolder}/backend/multivendor/services/payment-service"
+        },
+        {
+            "type": "java",
+            "name": "ShippingServiceApplication",
+            "request": "launch",
+            "mainClass": "com.multivendor.shipping.ShippingServiceApplication",
+            "projectName": "shipping-service"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "RUN ALL MICROSERVICES",
+            "configurations": [
+                "ChatServiceApplication",
+                "AuthServiceApplication",
+                "InventoryServiceApplication",
+                "OrderServiceApplication",
+                "ProductServiceApplication",
+                "PaymentServiceApplication",
+                "ShippingServiceApplication"
+            ],
+            "stopAll": true
+        }
+    ]
+}

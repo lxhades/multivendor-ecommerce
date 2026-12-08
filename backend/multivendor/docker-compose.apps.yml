@@ -36,6 +36,25 @@ services:
     depends_on:
       auth-service:
         condition: service_healthy
+  payment-service:
+    environment:
+      JWT_JWK_SET_URI: http://auth-service:8081/oauth2/jwks
+    depends_on:
+      auth-service:
+        condition: service_healthy
+
+  chat-service:
+    environment:
+      JWT_JWK_SET_URI: http://auth-service:8081/oauth2/jwks
+      PRODUCT_SERVICE_URL: http://product-service:8082
+      INVENTORY_SERVICE_URL: http://inventory-service:8085
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
   kong:
     volumes:
       - ./kong-gateway/config/kong.docker.yml:/etc/kong/kong.yml:ro
@@ -49,4 +68,8 @@ services:
       inventory-service:
         condition: service_healthy
       shipping-service:
+        condition: service_healthy
+      chat-service:
+        condition: service_healthy
+      payment-service:
         condition: service_healthy

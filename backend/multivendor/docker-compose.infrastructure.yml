@@ -27,6 +27,16 @@ services:
       file: docker-compose.yml
       service: postgres-shipping
 
+  postgres-payment:
+    extends:
+      file: docker-compose.yml
+      service: postgres-payment
+
+  postgres-chat:
+    extends:
+      file: docker-compose.yml
+      service: postgres-chat
+
   redis:
     extends:
       file: docker-compose.yml
@@ -54,6 +64,8 @@ volumes:
   postgres_inventory_data:
   postgres_order_data:
   postgres_shipping_data:
+  postgres_chat_data:
+  postgres_payment_data:
   redis_data:
   kafka_data:
 
