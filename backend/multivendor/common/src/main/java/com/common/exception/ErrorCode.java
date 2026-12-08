@@ -51,6 +51,26 @@ public enum ErrorCode {
             HttpStatus.CONFLICT,
             "Email này đã được sử dụng trên hệ thống"
     ),
+    EMAIL_NOT_VERIFIED(
+            HttpStatus.FORBIDDEN,
+            "Email chưa được xác thực, vui lòng nhập mã OTP đã gửi về email"
+    ),
+    EMAIL_ALREADY_VERIFIED(
+            HttpStatus.CONFLICT,
+            "Email đã được xác thực"
+    ),
+    INVALID_OTP(
+            HttpStatus.BAD_REQUEST,
+            "Mã xác thực không đúng hoặc đã hết hạn"
+    ),
+    OTP_TOO_MANY_ATTEMPTS(
+            HttpStatus.TOO_MANY_REQUESTS,
+            "Bạn đã nhập sai quá nhiều lần, vui lòng yêu cầu gửi lại mã mới"
+    ),
+    OTP_RESEND_TOO_SOON(
+            HttpStatus.TOO_MANY_REQUESTS,
+            "Vui lòng đợi một lúc trước khi yêu cầu gửi lại mã"
+    ),
 
     
     // NHÓM 3: CỬA HÀNG & DANH MỤC (SHOP/CATEGORY)
@@ -58,6 +78,26 @@ public enum ErrorCode {
     SHOP_NOT_FOUND(
             HttpStatus.NOT_FOUND,
             "Không tìm thấy shop"
+    ),
+    SHOP_ALREADY_EXISTS(
+            HttpStatus.CONFLICT,
+            "Bạn đã có cửa hàng, không thể tạo thêm"
+    ),
+    SHOP_NOT_PENDING(
+            HttpStatus.CONFLICT,
+            "Cửa hàng không ở trạng thái chờ duyệt"
+    ),
+    SHOP_REGISTRATION_NOT_EDITABLE(
+            HttpStatus.CONFLICT,
+            "Chỉ sửa được hồ sơ đăng ký khi cửa hàng đang chờ duyệt hoặc bị từ chối"
+    ),
+    SHOP_STATUS_CHANGE_NOT_ALLOWED(
+            HttpStatus.CONFLICT,
+            "Không thể chuyển cửa hàng sang trạng thái này"
+    ),
+    SHOP_TAX_CODE_ALREADY_EXISTS(
+            HttpStatus.CONFLICT,
+            "Mã số thuế đã được dùng cho một cửa hàng khác"
     ),
     SHOP_SLUG_ALREADY_EXISTS(
             HttpStatus.CONFLICT,
@@ -120,7 +160,23 @@ public enum ErrorCode {
             "Dịch vụ sản phẩm hiện không khả dụng"
     ),
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND,"Không tìm thấy đơn hàng "),
-    INVALID_CANCEL_PENDING_ORDER(HttpStatus.BAD_REQUEST,"Bạn không thể hủy đơn ở trạng thái hiện tại, hãy thử lại khi trạng thái order là CONFIRMED" );
+    INVALID_CANCEL_PENDING_ORDER(HttpStatus.BAD_REQUEST,"Bạn không thể hủy đơn ở trạng thái hiện tại, hãy thử lại khi trạng thái order là CONFIRMED" ),
+    ORDER_CANCEL_UNSUPPORTED_PAYMENT(HttpStatus.CONFLICT, "Chưa hỗ trợ hủy đơn thanh toán qua ATM"),
+    ORDER_CANCEL_INVALID_STATUS(HttpStatus.CONFLICT, "Chỉ có thể hủy đơn hàng ở trạng thái đã xác nhận"),
+    SETTLEMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy bảng quyết toán"),
+    SETTLEMENT_INVALID_STATE(HttpStatus.CONFLICT, "Bảng quyết toán không ở trạng thái cho phép thao tác này"),
+    SETTLEMENT_PERIOD_NOT_CLOSED(HttpStatus.BAD_REQUEST, "Chỉ quyết toán được các tháng đã kết thúc"),
+    INVALID_COMMISSION_RATE(HttpStatus.BAD_REQUEST, "Tỷ lệ hoa hồng phải từ 0% đến 50%"),
+    SHOP_PAYOUT_INFO_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Không lấy được thông tin chi trả của cửa hàng"),
+    PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy giao dịch thanh toán"),
+    PAYMENT_NOT_PAYABLE(HttpStatus.CONFLICT, "Giao dịch đã thanh toán hoặc đã hết hạn"),
+    PAYMENT_AMOUNT_MISMATCH(HttpStatus.CONFLICT, "Số tiền thanh toán không khớp"),
+    PAYMENT_CALLBACK_INVALID(HttpStatus.BAD_REQUEST, "Phản hồi thanh toán không hợp lệ"),
+    PAYMENT_METHOD_UNSUPPORTED(HttpStatus.BAD_REQUEST, "Phương thức thanh toán chưa được hỗ trợ"),
+    REFUND_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu hoàn tiền"),
+    REFUND_INVALID(HttpStatus.CONFLICT, "Yêu cầu hoàn tiền không hợp lệ hoặc đã xử lý"),
+    SHOP_NOT_OWNED(HttpStatus.FORBIDDEN, "Bạn không sở hữu cửa hàng này"),
+    SHOP_OWNERSHIP_UNVERIFIABLE(HttpStatus.SERVICE_UNAVAILABLE, "Không thể xác minh quyền sở hữu cửa hàng");
     private final HttpStatus httpStatus;
     private final String message;
 }

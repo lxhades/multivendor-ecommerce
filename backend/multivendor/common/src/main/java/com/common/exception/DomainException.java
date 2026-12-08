@@ -14,6 +14,11 @@ public class DomainException extends RuntimeException {
         this.errorCode = Objects.requireNonNull(errorCode, "Mã lỗi không được để trống");
     }
 
+    public DomainException(ErrorCode errorCode, Throwable cause) {
+        super(cause);
+        this.errorCode = Objects.requireNonNull(errorCode, "Mã lỗi không được để trống");
+    }
+
     @Override
     public String getMessage() {
         return errorCode.name();
