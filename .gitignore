@@ -1,0 +1,13 @@
+# Claude Code: skills, cấu hình và hướng dẫn cho AI (chỉ dùng ở máy cá nhân)
+.claude/
+.agents/
+skills-lock.json
+CLAUDE.md
+CLAUDE.local.md
+.idea/claudeCodeTabState.xml
+
+
+# Tài liệu thiết kế và tiến độ (chỉ giữ ở máy cá nhân)
+backend/multivendor/docs/adr/
+backend/multivendor/docs/architecture/
+backend/multivendor/docs/PROGRESS.md
