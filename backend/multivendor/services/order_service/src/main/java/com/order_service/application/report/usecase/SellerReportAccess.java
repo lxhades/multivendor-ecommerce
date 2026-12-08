@@ -1,9 +1,9 @@
 package com.order_service.application.report.usecase;
 
 import com.order_service.application.checkout.port.ShopOwnershipPort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
+import com.common.exception.DomainException;
+import com.common.exception.ErrorCode;
 import java.util.UUID;
 
 @Component
@@ -15,8 +15,8 @@ public class SellerReportAccess {
         boolean owner;
         try { owner = ownership.isOwner(sellerId, shopId); }
         catch (RuntimeException e) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Không thể xác minh quyền sở hữu cửa hàng", e);
+            throw new DomainException(ErrorCode.SHOP_OWNERSHIP_UNVERIFIABLE, e);
         }
-        if (!owner) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không sở hữu cửa hàng này");
+        if (!owner) throw new DomainException(ErrorCode.SHOP_NOT_OWNED);
     }
 }

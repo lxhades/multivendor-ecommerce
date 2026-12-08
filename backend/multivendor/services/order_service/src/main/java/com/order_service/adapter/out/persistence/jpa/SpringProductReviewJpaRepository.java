@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.UUID;
 
-public interface ProductReviewRepository extends JpaRepository<ProductReviewEntity, UUID> {
+public interface SpringProductReviewJpaRepository extends JpaRepository<ProductReviewEntity, UUID> {
     boolean existsByOrderIdAndProductId(UUID orderId, UUID productId);
     Page<ProductReviewEntity> findByProductId(UUID productId, Pageable pageable);
 

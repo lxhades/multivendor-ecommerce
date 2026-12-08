@@ -2,6 +2,9 @@ package com.order_service.adapter.in.web.exception;
 
 import com.common.dto.response.ErrorResponse;
 import com.order_service.adapter.in.web.controller.ReviewController;
+import com.order_service.application.review.exception.InvalidReviewPageException;
+import com.order_service.application.review.exception.ReviewPurchaseRequiredException;
+import com.order_service.domain.exception.DuplicateReviewException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -22,6 +25,21 @@ public class ReviewExceptionHandler {
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErrorResponse> status(ResponseStatusException e, HttpServletRequest request) {
         return error(HttpStatus.valueOf(e.getStatusCode().value()), e.getReason(), request);
+    }
+
+    @ExceptionHandler(ReviewPurchaseRequiredException.class)
+    public ResponseEntity<ErrorResponse> purchaseRequired(ReviewPurchaseRequiredException e, HttpServletRequest request) {
+        return error(HttpStatus.FORBIDDEN, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateReviewException.class)
+    public ResponseEntity<ErrorResponse> duplicate(DuplicateReviewException e, HttpServletRequest request) {
+        return error(HttpStatus.CONFLICT, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidReviewPageException.class)
+    public ResponseEntity<ErrorResponse> invalidPage(InvalidReviewPageException e, HttpServletRequest request) {
+        return error(HttpStatus.BAD_REQUEST, e.getMessage(), request);
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentNotValidException.class,

@@ -1,68 +1,42 @@
 package com.order_service.application.review.usecase;
 
-import com.order_service.adapter.out.persistence.entity.ProductReviewEntity;
-import com.order_service.adapter.out.persistence.jpa.ProductReviewRepository;
-import com.order_service.adapter.out.persistence.jpa.SpringOrderJpaRepository;
 import com.order_service.application.review.command.CreateReviewCommand;
 import com.order_service.application.review.dto.ReviewResult;
-import org.hibernate.exception.ConstraintViolationException;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
+import com.order_service.application.review.exception.ReviewPurchaseRequiredException;
+import com.order_service.application.review.port.PurchaseVerificationPort;
+import com.order_service.domain.exception.DuplicateReviewException;
+import com.order_service.domain.model.aggregate.ProductReview;
+import com.order_service.domain.repository.ProductReviewRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Clock;
-import java.util.Locale;
 import java.util.UUID;
 
 @Service
 public class CreateReviewUseCase {
     public static final String PURCHASE_REQUIRED = "Bạn chưa mua sản phẩm này hoặc đơn hàng chưa hoàn thành";
-    private final SpringOrderJpaRepository orders;
+
+    private final PurchaseVerificationPort purchases;
     private final ProductReviewRepository reviews;
     private final Clock clock;
 
-    public CreateReviewUseCase(SpringOrderJpaRepository orders, ProductReviewRepository reviews, Clock clock) {
-        this.orders = orders;
+    public CreateReviewUseCase(PurchaseVerificationPort purchases, ProductReviewRepository reviews, Clock clock) {
+        this.purchases = purchases;
         this.reviews = reviews;
         this.clock = clock;
     }
 
     @Transactional
     public ReviewResult execute(UUID buyerId, String buyerName, CreateReviewCommand command) {
-        if (buyerId == null || !orders.hasDeliveredProduct(command.orderId(), buyerId, command.productId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, PURCHASE_REQUIRED);
+        if (buyerId == null || !purchases.hasDeliveredProduct(command.orderId(), buyerId, command.productId())) {
+            throw new ReviewPurchaseRequiredException(PURCHASE_REQUIRED);
         }
-        if (reviews.existsByOrderIdAndProductId(command.orderId(), command.productId())) throw duplicate();
-
-        ProductReviewEntity review = new ProductReviewEntity();
-        review.id = UUID.randomUUID();
-        review.orderId = command.orderId();
-        review.productId = command.productId();
-        review.buyerId = buyerId;
-        review.buyerName = buyerName == null || buyerName.isBlank() ? "Người mua" : buyerName.strip();
-        if (review.buyerName.length() > 255) review.buyerName = review.buyerName.substring(0, 255);
-        review.rating = command.rating();
-        review.comment = command.comment();
-        review.mediaUrls = command.mediaUrls();
-        review.createdAt = clock.instant();
-        review.updatedAt = review.createdAt;
-        try {
-            return ReviewResult.from(reviews.saveAndFlush(review));
-        } catch (DataIntegrityViolationException e) {
-            for (Throwable cause = e; cause != null; cause = cause.getCause()) {
-                if (cause instanceof ConstraintViolationException violation
-                        && violation.getConstraintName() != null
-                        && violation.getConstraintName().toLowerCase(Locale.ROOT).contains("uk_product_reviews_order_product")) {
-                    throw duplicate();
-                }
-            }
-            throw e;
+        if (reviews.existsByOrderIdAndProductId(command.orderId(), command.productId())) {
+            throw new DuplicateReviewException();
         }
-    }
-
-    private ResponseStatusException duplicate() {
-        return new ResponseStatusException(HttpStatus.CONFLICT, "Bạn đã đánh giá sản phẩm này trong đơn hàng này");
+        ProductReview review = ProductReview.create(command.orderId(), command.productId(), buyerId, buyerName,
+                command.rating(), command.comment(), command.mediaUrls(), clock.instant());
+        return ReviewResult.from(reviews.save(review));
     }
 }

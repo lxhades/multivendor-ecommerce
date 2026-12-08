@@ -135,6 +135,24 @@ public final class Checkout {
         move(CheckoutStatus.PROCESSING, CheckoutStatus.FAILED, now);
     }
 
+    /** Đã giữ được hàng, chờ khách thanh toán online. */
+    public void awaitPayment(Instant now) {
+        move(CheckoutStatus.PROCESSING, CheckoutStatus.AWAITING_PAYMENT, now);
+    }
+
+    /**
+     * Không kiểm hạn: payment-service chỉ báo thành công khi tiền về trước hạn,
+     * còn thông báo đó có thể được đọc sau hạn vài giây.
+     */
+    public void completePayment(Instant now) {
+        Objects.requireNonNull(now);
+        if (status != CheckoutStatus.AWAITING_PAYMENT) {
+            throw new IllegalStateException("Phiên thanh toán không chờ thanh toán: " + status);
+        }
+        status = CheckoutStatus.COMPLETED;
+        updatedAt = now;
+    }
+
     public void expire(Instant now) {
         Objects.requireNonNull(now);
 
@@ -146,7 +164,8 @@ public final class Checkout {
             return;
         }
 
-        if (status != CheckoutStatus.PENDING && status != CheckoutStatus.PROCESSING) {
+        if (status != CheckoutStatus.PENDING && status != CheckoutStatus.PROCESSING
+                && status != CheckoutStatus.AWAITING_PAYMENT) {
             throw new IllegalStateException("Không thể chuyển phiên thanh toán sang trạng thái hết hạn");
         }
 

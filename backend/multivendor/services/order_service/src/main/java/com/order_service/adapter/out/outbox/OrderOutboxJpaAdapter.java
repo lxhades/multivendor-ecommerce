@@ -1,11 +1,14 @@
 
 package com.order_service.adapter.out.outbox;
 
+import com.order_service.application.event.PaymentRequested;
+import com.order_service.application.event.RefundRequested;
 import com.order_service.application.event.InventoryReleaseRequested;
 import com.order_service.application.event.InventoryReservationRequested;
 import com.order_service.application.checkout.port.OutboxPort;
 
 import com.order_service.application.event.OrderShipped;
+import com.order_service.application.event.MonthlySettlementPaid;
 import com.order_service.application.event.OrderDelivered;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.ObjectMapper;
@@ -78,6 +81,18 @@ public class OrderOutboxJpaAdapter implements OutboxPort {
         ));
     }
     @Override
+    public void savePaymentRequested(PaymentRequested event) {
+        repository.save(new OrderOutboxEntity(event.eventId(), event.checkoutId(), PaymentRequested.EVENT_TYPE,
+                objectMapper.writeValueAsString(event), clock.instant()));
+    }
+
+    @Override
+    public void saveRefundRequested(RefundRequested event) {
+        repository.save(new OrderOutboxEntity(event.eventId(), event.checkoutId(), RefundRequested.EVENT_TYPE,
+                objectMapper.writeValueAsString(event), clock.instant()));
+    }
+
+    @Override
     public void saveOrderShipped(OrderShipped event) {
 
         Objects.requireNonNull(event, "Sự kiện không được để trống");
@@ -94,6 +109,17 @@ public class OrderOutboxJpaAdapter implements OutboxPort {
 
         repository.save(entity);
     }
+    @Override
+    public void saveMonthlySettlementPaid(MonthlySettlementPaid event) {
+        repository.save(new OrderOutboxEntity(
+                event.eventId(),
+                event.settlementId(),
+                MonthlySettlementPaid.EVENT_TYPE,
+                objectMapper.writeValueAsString(event),
+                clock.instant()
+        ));
+    }
+
     @Override
     public void saveOrderDelivered(OrderDelivered event) {
         repository.save(new OrderOutboxEntity(

@@ -69,9 +69,6 @@ springdoc:
 services:
   product:
     base-url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
-    internal-token: ${PRODUCT_SERVICE_INTERNAL_TOKEN:test123}
-  shipping:
-    base-url: ${SHIPPING_SERVICE_URL:http://localhost:8086}
 
 order:
   kafka:
@@ -80,10 +77,29 @@ order:
     inventory-release-topic: inventory.release.requested.v1
     shipped-topic: order.shipped.v1
     delivered-topic: order.delivered.v1
+    settlement-paid-topic: settlement.paid.v1
     shipping-status-topic: shipping.status.v1
+    payment-command-topic: payment.command.v1
+    payment-result-topic: payment.result.v1
+    # Lỗi consumer: thử lại theo backoff lũy thừa, hết lượt thì chuyển sang <topic>.dlt
+    consumer:
+      retry-max-attempts: 5
+      retry-initial-interval-ms: 1000
+      retry-max-interval-ms: 30000
 
   outbox:
     poll-delay-ms: 3000
+
+  # Quyết toán doanh thu tháng cho shop (ADR 0009). Cron: 00:30 ngày 1 hằng tháng.
+  settlement:
+    enabled: ${ORDER_SETTLEMENT_ENABLED:true}
+    cron: "0 30 0 1 * *"
+    zone: Asia/Ho_Chi_Minh
+
+  checkout:
+    # Quét checkout quá hạn (15 phút kể từ lúc tạo) để hủy đơn và nhả hàng giữ chỗ
+    expiry-poll-ms: 30000
+    expiry-batch-size: 50
 
 
 # Do not include external mail providers in the startup readiness gate.

@@ -1,6 +1,9 @@
 package com.order_service.application.saga;
 
+import com.order_service.application.event.PaymentRequested;
 
+import com.order_service.application.checkout.port.OutboxPort;
+import com.order_service.application.event.InventoryReleaseRequested;
 import com.order_service.application.saga.command.HandleInventoryResultCommand;
 import com.order_service.application.saga.port.InboxPort;
 import com.order_service.domain.model.aggregate.Checkout;
@@ -17,6 +20,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 public class HandleInventoryResultUseCase {
@@ -27,12 +31,14 @@ public class HandleInventoryResultUseCase {
     private final InboxPort inboxPort;
     private final CheckoutRepository checkoutRepository;
     private final OrderRepository orderRepository;
+    private final OutboxPort outboxPort;
     private final Clock clock;
 
     public HandleInventoryResultUseCase(
             InboxPort inboxPort,
             CheckoutRepository checkoutRepository,
             OrderRepository orderRepository,
+            OutboxPort outboxPort,
             Clock clock
     ) {
         this.inboxPort = Objects.requireNonNull(inboxPort);
@@ -40,6 +46,7 @@ public class HandleInventoryResultUseCase {
                 Objects.requireNonNull(checkoutRepository);
         this.orderRepository =
                 Objects.requireNonNull(orderRepository);
+        this.outboxPort = Objects.requireNonNull(outboxPort);
         this.clock = Objects.requireNonNull(clock);
     }
 
@@ -99,6 +106,12 @@ public class HandleInventoryResultUseCase {
             List<Order> orders,
             Instant now
     ) {
+        if (checkout.getStatus() == CheckoutStatus.EXPIRED) {
+            // Inventory giữ hàng sau khi checkout đã hết hạn và các đơn đã bị hủy: phải nhả lại, nếu không hàng bị giữ mãi.
+            requestReleaseForLateReservation(orders);
+            return;
+        }
+
         if (checkout.getStatus() != CheckoutStatus.PROCESSING) {
             throw new IllegalStateException(
                     "Phiên thanh toán không ở trạng thái PROCESSING: " + checkout.getStatus()
@@ -120,18 +133,14 @@ public class HandleInventoryResultUseCase {
 
 
         }
-        //TODO chưa thực hiện checkout = ATM
-        else if (checkout.getPaymentMethod() == PaymentMethod.ATM) {
-
-            // ATM: chưa xác nhận thanh toán.
-            // Giữ nguyên Checkout PROCESSING.
-            //
-            // Bước tiếp theo sẽ:
-            // 1. Ghi Saga Step INVENTORY_RESERVED
-            // 2. Tạo PaymentRequested trong Order Outbox
-            //
-            // Không complete Checkout tại đây.
-
+        else if (checkout.getPaymentMethod() == PaymentMethod.MOCK) {
+            // Giữ được hàng rồi mới thu tiền. Đơn vẫn PENDING_PAYMENT đến khi payment-service báo thành công.
+            checkout.awaitPayment(now);
+            checkoutRepository.save(checkout);
+            outboxPort.savePaymentRequested(new PaymentRequested(
+                    UUID.randomUUID(), PaymentRequested.EVENT_TYPE, checkout.getId(), checkout.getBuyerId(),
+                    orders.stream().mapToLong(Order::getTotalAmount).sum(),
+                    checkout.getPaymentMethod().name(), checkout.getExpiresAt().toString()));
         }
         else {
             throw new IllegalStateException(
@@ -146,6 +155,11 @@ public class HandleInventoryResultUseCase {
             List<Order> orders,
             Instant now
     ) {
+        if (checkout.getStatus() == CheckoutStatus.EXPIRED) {
+            // Checkout đã hết hạn và đơn đã bị hủy; inventory báo thiếu hàng nên không có gì cần nhả.
+            return;
+        }
+
         if (checkout.getStatus() != CheckoutStatus.PROCESSING) {
             throw new IllegalStateException(
                     "Phiên thanh toán không ở trạng thái PROCESSING: " + checkout.getStatus()
@@ -162,5 +176,12 @@ public class HandleInventoryResultUseCase {
         // Đánh dấu Checkout thất bại
         checkout.fail(now);
         checkoutRepository.save(checkout);
+    }
+
+    private void requestReleaseForLateReservation(List<Order> orders) {
+        for (Order order : orders) {
+            outboxPort.saveInventoryReleaseRequested(new InventoryReleaseRequested(
+                    UUID.randomUUID(), InventoryReleaseRequested.EVENT_TYPE, order.getId()));
+        }
     }
 }

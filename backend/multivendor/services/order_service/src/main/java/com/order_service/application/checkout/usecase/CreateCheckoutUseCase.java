@@ -1,5 +1,9 @@
 package com.order_service.application.checkout.usecase;
 
+import com.order_service.domain.model.enums.PaymentMethod;
+import com.common.exception.DomainException;
+import com.common.exception.ErrorCode;
+import com.order_service.domain.exception.DuplicateCheckoutException;
 import com.order_service.application.checkout.command.CheckoutItemCommand;
 import com.order_service.application.checkout.command.CreateCheckoutCommand;
 import com.order_service.application.checkout.dto.CheckoutResult;
@@ -13,7 +17,6 @@ import com.order_service.domain.model.entity.OrderItem;
 import com.order_service.domain.repository.CheckoutRepository;
 import com.order_service.domain.repository.OrderRepository;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -47,6 +50,11 @@ public class CreateCheckoutUseCase {
 
         Objects.requireNonNull(command, "Yêu cầu xử lý không được để trống");
 
+        // VNPAY và ATM chưa có cổng xử lý, chặn ngay thay vì để checkout treo.
+        if (command.paymentMethod() != PaymentMethod.COD && command.paymentMethod() != PaymentMethod.MOCK) {
+            throw new DomainException(ErrorCode.PAYMENT_METHOD_UNSUPPORTED);
+        }
+
         // IDEMPOTENCY CHECK
         Optional<CreateCheckoutResult> existingResult =
                 findExistingCheckout(command);
@@ -72,7 +80,7 @@ public class CreateCheckoutUseCase {
         try {
             return persistenceService.persist(checkout, newOrders);
 
-        } catch (DataIntegrityViolationException ex) {
+        } catch (DuplicateCheckoutException ex) {
             return findExistingCheckout(command)
                     .orElseThrow(() -> ex);
         }
@@ -233,7 +241,6 @@ public class CreateCheckoutUseCase {
                 );
             }
 
-            System.out.println("variant available: " + variant+ " "+variant.available());
             if (!variant.available()) {
                 throw new IllegalArgumentException(
                         "Biến thể không khả dụng: " + variant.variantId()

@@ -1,5 +1,6 @@
 package com.order_service.adapter.out.outbox;
 
+import com.order_service.application.event.MonthlySettlementPaid;
 import com.order_service.application.event.OrderDelivered;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,6 +35,8 @@ public class OrderOutboxPublisher {
     private final String releaseTopic;
     private final String orderShippedTopic;
     private final String orderDeliveredTopic;
+    private final String settlementPaidTopic;
+    private final String paymentCommandTopic;
     public OrderOutboxPublisher(
             SpringDataOrderOutboxRepository outboxRepository,
             KafkaTemplate<String, String> kafkaTemplate,
@@ -45,8 +48,13 @@ public class OrderOutboxPublisher {
             @Value("${order.kafka.shipped-topic:order.shipped.v1}")
             String orderShippedTopic,
             @Value("${order.kafka.delivered-topic:order.delivered.v1}")
-            String orderDeliveredTopic
+            String orderDeliveredTopic,
+            @Value("${order.kafka.settlement-paid-topic:settlement.paid.v1}")
+            String settlementPaidTopic,
+            @Value("${order.kafka.payment-command-topic:payment.command.v1}")
+            String paymentCommandTopic
     ) {
+        this.paymentCommandTopic = paymentCommandTopic;
         this.outboxRepository = outboxRepository;
         this.kafkaTemplate = kafkaTemplate;
         this.clock = clock;
@@ -54,6 +62,7 @@ public class OrderOutboxPublisher {
         this.releaseTopic = releaseTopic;
         this.orderShippedTopic=orderShippedTopic;
         this.orderDeliveredTopic = orderDeliveredTopic;
+        this.settlementPaidTopic = settlementPaidTopic;
     }
 
     @Scheduled(fixedDelayString = "${order.outbox.poll-delay-ms:3000}")
@@ -147,6 +156,10 @@ public class OrderOutboxPublisher {
 
             case OrderDelivered.EVENT_TYPE -> orderDeliveredTopic;
 
+            case MonthlySettlementPaid.EVENT_TYPE -> settlementPaidTopic;
+
+            case com.order_service.application.event.PaymentRequested.EVENT_TYPE,
+                 com.order_service.application.event.RefundRequested.EVENT_TYPE -> paymentCommandTopic;
             default -> throw new IllegalArgumentException(
                     "Unsupported event type: " + eventType
             );

@@ -276,6 +276,41 @@ public final class Order {
         updatedAt = now;
     }
 
+    /** Hủy đơn đã thanh toán online, trước khi giao. */
+    public void cancelForRefund(Instant now) {
+        validateTime(now);
+        if (paymentStatus != PaymentStatus.PAID || orderStatus != OrderStatus.CONFIRMED
+                || paymentMethod == PaymentMethod.COD) {
+            throw new IllegalStateException("Chỉ hủy và hoàn tiền được đơn đã thanh toán, chưa giao");
+        }
+        orderStatus = OrderStatus.CANCELLED;
+        paymentStatus = PaymentStatus.REFUND_PENDING;
+        updatedAt = now;
+    }
+
+    /** Tiền về sau khi đơn đã bị hủy do hết hạn. */
+    public void refundLatePayment(Instant now) {
+        validateTime(now);
+        if (orderStatus != OrderStatus.CANCELLED || paymentStatus != PaymentStatus.UNPAID
+                || paymentMethod == PaymentMethod.COD) {
+            throw new IllegalStateException("Đơn hàng không cần hoàn khoản trả muộn");
+        }
+        paymentStatus = PaymentStatus.REFUND_PENDING;
+        updatedAt = now;
+    }
+
+    public void markRefunded(Instant now) {
+        validateTime(now);
+        if (paymentStatus == PaymentStatus.REFUNDED) {
+            return;
+        }
+        if (paymentStatus != PaymentStatus.REFUND_PENDING) {
+            throw new IllegalStateException("Đơn hàng không chờ hoàn tiền");
+        }
+        paymentStatus = PaymentStatus.REFUNDED;
+        updatedAt = now;
+    }
+
     public UUID getId() {
         return id;
     }
