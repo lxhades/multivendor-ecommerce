@@ -35,7 +35,7 @@ export default function ChangePasswordForm() {
       requestRef.current = null;
     }
   }
-  return <section aria-labelledby="password-title" className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+  return <section aria-labelledby="password-title" className="rounded-xl border border-border bg-card p-5 sm:p-7">
     <h2 id="password-title" className="text-lg font-bold">Đổi mật khẩu</h2>
     <p className="mt-1 text-sm text-muted-foreground">Mật khẩu gồm 8–20 ký tự.</p>
     <form onSubmit={submit} className="mt-5" aria-busy={pending}>

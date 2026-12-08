@@ -254,7 +254,7 @@ export default function SellerProductDialog({ shopId, productId, sellerId, onClo
         <p className="break-words text-sm leading-7">{action.message}</p>
 
         {progress && <p role="status" className="text-sm text-accent-foreground">{progress}</p>}
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
         <div className="flex flex-wrap gap-3">
           <Button variant="outline" autoFocus type="button" disabled={pending} onClick={() => setAction(null)} className="min-h-11 rounded-lg border border-input bg-card px-4 text-sm">
@@ -264,7 +264,7 @@ export default function SellerProductDialog({ shopId, productId, sellerId, onClo
             type="button"
             disabled={pending}
             onClick={() => void execute()}
-            className={`min-h-11 rounded-lg px-4 text-sm font-bold text-white disabled:opacity-50 ${action.type.startsWith("delete") ? "bg-red-600" : "bg-primary"}`}
+            className={`min-h-11 rounded-lg px-4 text-sm font-bold text-white disabled:opacity-50 ${action.type.startsWith("delete") ? "bg-destructive" : "bg-primary"}`}
           >
             {pending ? "Đang xử lý…" : "Xác nhận"}
           </Button>
@@ -280,7 +280,7 @@ export default function SellerProductDialog({ shopId, productId, sellerId, onClo
     }
     if (result.error) {
       return (
-        <div role="alert" className="grid gap-3 text-sm text-red-700">
+        <div role="alert" className="grid gap-3 text-sm text-destructive">
           <p>{result.error}</p>
           <Button variant="outline" type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="min-h-11 rounded-lg border px-4 w-fit">Thử lại</Button>
         </div>
@@ -297,7 +297,7 @@ export default function SellerProductDialog({ shopId, productId, sellerId, onClo
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {/* Trạng thái bán */}
             <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${product.status === 'ACTIVE'
-                ? 'bg-green-100 text-green-700'
+                ? 'bg-success-soft text-success'
                 : 'bg-muted text-muted-foreground'
               }`}>
               {productStatuses[product.status] ?? product.status}
@@ -343,7 +343,7 @@ export default function SellerProductDialog({ shopId, productId, sellerId, onClo
             type="button"
             disabled={Boolean(editor)}
             onClick={() => confirm({ type: "deleteProduct", title: "Xóa sản phẩm?", message: `Bạn có chắc muốn xóa sản phẩm “${product.name}”?` })}
-            className="min-h-11 rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-700 disabled:opacity-50"
+            className="min-h-11 rounded-lg border border-destructive/30 px-4 text-sm font-semibold text-destructive disabled:opacity-50"
           >
             Xóa sản phẩm
           </Button>
@@ -372,7 +372,7 @@ export default function SellerProductDialog({ shopId, productId, sellerId, onClo
             <h3 className="font-bold">Biến thể ({activeVariants.length})</h3>
             <Button variant="outline" type="button" disabled={pending || Boolean(editor) || !inventory} onClick={refreshInventory} className="min-h-11 rounded-lg border border-border px-3 text-sm font-semibold disabled:opacity-50">Tải lại tồn kho</Button>
           </div>
-          {inventory?.error && <p role="alert" className="text-sm text-red-700">{inventory.error}</p>}
+          {inventory?.error && <p role="alert" className="text-sm text-destructive">{inventory.error}</p>}
           <Button variant="default" type="button" disabled={Boolean(editor)} onClick={() => setEditor({ type: "createVariant" })} className="min-h-11 w-fit rounded-lg bg-primary px-4 text-sm font-bold text-white disabled:opacity-50">+ Thêm biến thể</Button>
           {editor?.type === "createVariant" && <SellerVariantEditForm creating pending={pending} onCancel={() => setEditor(null)} onConfirm={(input, image) => confirm({ type: "createVariant", input, image, title: "Thêm biến thể mới?", message: "Xác nhận tạo biến thể với SKU, giá, thuộc tính và ảnh đã chọn. Sau khi thêm, kiểm tra tồn kho trước khi bán." })} />}
           {!activeVariants.length && <p className="text-sm text-muted-foreground">Chưa có biến thể chưa bị xóa.</p>}
@@ -396,7 +396,7 @@ export default function SellerProductDialog({ shopId, productId, sellerId, onClo
                     type="button"
                     disabled={Boolean(editor)}
                     onClick={() => confirm({ type: "deleteVariant", variant, title: "Xóa biến thể?", message: `Bạn có chắc muốn xóa biến thể “${variantName(variant)}” (SKU: ${variant.sku})?` })}
-                    className="min-h-11 rounded-lg border border-red-200 px-3 text-sm text-red-700 disabled:opacity-50"
+                    className="min-h-11 rounded-lg border border-destructive/30 px-3 text-sm text-destructive disabled:opacity-50"
                   >
                     Xóa
                   </Button>
@@ -438,7 +438,7 @@ export default function SellerProductDialog({ shopId, productId, sellerId, onClo
       aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); close(); }}
       onClick={(event) => { if (event.target === event.currentTarget) close(); }}
-      className="m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-4xl overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-night/50"
+      className="m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-4xl overflow-y-auto rounded-xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-secondary/50"
     >
       {/* HEADER CỦA DIALOG */}
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border/60 bg-card px-5 py-3">

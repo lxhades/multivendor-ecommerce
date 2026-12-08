@@ -39,7 +39,7 @@ export default function SellerProductEditForm({ product, categories, categoriesE
         {product.categoryId && !categories.some((category) => category.id === product.categoryId) && <option value={product.categoryId}>Danh mục hiện tại ({product.categoryId})</option>}
         {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
       </select></label>
-      {categoriesError && <p className="text-xs text-amber-800">Chưa tải được danh mục; bạn vẫn có thể giữ danh mục hiện tại.</p>}
+      {categoriesError && <p className="text-xs text-warning">Chưa tải được danh mục; bạn vẫn có thể giữ danh mục hiện tại.</p>}
       <label className="grid gap-2 text-sm font-semibold">Mô tả<Textarea name="description" rows={5} defaultValue={product.description ?? ""} className={field + " py-3"} /></label>
       {creating && <SellerInitialVariants variants={variants} onChange={setVariants} pending={pending} />}
       <SellerProductMediaField entries={media} pending={pending} onChange={changeMedia} />

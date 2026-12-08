@@ -43,15 +43,15 @@ function ToastNotice({ notification }) {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
       // Giảm padding từ p-4 -> p-3, bo góc từ rounded-xl -> rounded-lg
-      className={`pointer-events-auto flex items-start gap-2.5 rounded-lg border bg-white p-3 shadow-md ${
-        failed ? "border-red-200" : "border-green-200"
+      className={`pointer-events-auto flex items-start gap-2.5 rounded-lg border bg-white p-3 ${
+        failed ? "border-destructive/30" : "border-success/30"
       }`}
     >
       {/* Icon nhỏ lại: size-7 -> size-5, font-base -> text-xs */}
       <span
         aria-hidden="true"
         className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-xs font-bold ${
-          failed ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"
+          failed ? "bg-destructive-soft text-destructive" : "bg-success-soft text-success"
         }`}
       >
         {failed ? "!" : "✓"}
@@ -59,11 +59,11 @@ function ToastNotice({ notification }) {
 
       <div className="min-w-0 flex-1">
         {/* Tiêu đề: text-sm -> text-xs */}
-        <p className={`text-xs font-bold ${failed ? "text-red-800" : "text-green-800"}`}>
+        <p className={`text-xs font-bold ${failed ? "text-destructive" : "text-success"}`}>
           {failed ? "Có lỗi xảy ra" : "Thành công"}
         </p>
         {/* Nội dung: text-sm -> text-[11px] (hoặc text-xs), leading-5 */}
-        <p className="mt-0.5 text-xs leading-5 whitespace-pre-wrap break-words text-slate-600">
+        <p className="mt-0.5 text-xs leading-5 whitespace-pre-wrap break-words text-muted-foreground">
           {notification.message}
         </p>
       </div>
@@ -73,7 +73,7 @@ function ToastNotice({ notification }) {
         type="button"
         onClick={() => toast.dismiss(notification.id)}
         aria-label="Đóng thông báo"
-        className="-mr-1.5 -mt-1.5 grid min-h-8 min-w-8 shrink-0 place-items-center rounded-md text-lg text-slate-400 hover:bg-slate-50 hover:text-slate-700"
+        className="-mr-1.5 -mt-1.5 grid min-h-8 min-w-8 shrink-0 place-items-center rounded-md text-lg text-muted-foreground hover:bg-muted hover:text-foreground"
       >
         ×
       </button>

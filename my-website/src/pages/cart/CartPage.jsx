@@ -1,3 +1,4 @@
+import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams, Link, useOutletContext } from "react-router-dom";
@@ -5,6 +6,7 @@ import CheckoutDialog from "../../components/checkout/CheckoutDialog";
 import { readCheckoutIntent } from "../../components/checkout/checkoutModel.js";
 import { toast } from "../../components/common/toast.js";
 import CartItem from "../../components/cart/CartItem";
+import CartShopGroup from "../../components/cart/CartShopGroup.jsx";
 import { useCartAvailability } from "../../components/cart/useCartAvailability.js";
 import { money } from "../../components/product/productHelpers.js";
 import ConfirmDialog from "../../components/common/ConfirmDialog"; // Dùng cho việc xóa toàn bộ giỏ
@@ -20,10 +22,10 @@ const cartPageStyles = {
   link: "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary hover:bg-accent",
   labelText: "ml-2",
   description2: "text-sm text-muted-foreground",
-  description3: "rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900",
-  description4: "rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground",
-  section: "grid justify-items-center gap-4 rounded-2xl border border-border bg-card px-5 py-12 text-center",
-  labelText2: "text-4xl",
+  description3: "rounded-xl border border-warning/30 bg-warning-soft p-4 text-sm text-warning",
+  description4: "rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground",
+  section: "grid justify-items-center gap-4 rounded-xl border border-border bg-card px-5 py-12 text-center",
+  labelText2: "mx-auto size-10 text-muted-foreground",
   title: "text-lg font-bold text-foreground",
   link2: "inline-flex min-h-12 items-center rounded-lg bg-primary px-5 text-sm font-bold text-white hover:bg-primary/90",
   container4: "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]",
@@ -31,16 +33,15 @@ const cartPageStyles = {
   container6: "flex flex-wrap items-center justify-between gap-2",
   description5: "text-xs text-muted-foreground",
   button2: "min-h-11 rounded-lg border border-input px-3 text-sm font-semibold disabled:opacity-50",
-  ul: "grid gap-3",
   li: "min-w-0",
-  aside: "grid gap-5 border-t-4 border-t-secondary rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-24",
-  container7: "flex flex-wrap justify-between gap-2 border-y border-border/60 py-4 text-sm",
+  aside: "grid gap-4 rounded-xl border bg-card p-5 lg:sticky lg:top-36",
+  container7: "grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2 border-y py-4 text-sm",
   labelText3: "text-muted-foreground",
   strong: "text-xl text-primary",
   description6: "text-xs leading-6 text-muted-foreground",
-  errorDescription: "rounded-lg bg-red-50 p-3 text-sm text-red-700",
+  errorDescription: "rounded-lg bg-destructive-soft p-3 text-sm text-destructive",
   primaryButton: "min-h-12 rounded-lg bg-primary px-4 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-50",
-  errorButton: "min-h-11 rounded-lg border border-red-200 px-3 text-sm font-semibold text-red-700 hover:bg-red-50",
+  errorButton: "min-h-11 rounded-lg border border-destructive/30 px-3 text-sm font-semibold text-destructive hover:bg-destructive-soft",
 };
 
 export default function CartPage() {
@@ -82,6 +83,10 @@ export default function CartPage() {
   }
 
   function handleCheckoutSuccess(checkout, orders) {
+    if (checkout.status === "AWAITING_PAYMENT") {
+      navigate(`/payment/result?checkoutId=${encodeURIComponent(checkout.id)}`, { replace: true });
+      return;
+    }
     navigate("/orders", {
       replace: true,
       state: { checkoutId: checkout.id, orderIds: orders.map((order) => order.id) },
@@ -100,6 +105,9 @@ export default function CartPage() {
     const price = checks[item.variantId]?.snapshot?.unitPrice ?? item.unitPrice;
     return sum + price * item.quantity;
   }, 0);
+
+  const shopGroups = [...Map.groupBy(cart.items, (item) => item.shopId ?? "")];
+  const lineTotal = (item) => (checks[item.variantId]?.snapshot?.unitPrice ?? item.unitPrice) * item.quantity;
 
   const issues = cart.items.filter((item) => {
     const check = checks[item.variantId];
@@ -178,10 +186,10 @@ export default function CartPage() {
 
       {cart.ready && cart.items.length === 0 && (
         <section className={cartPageStyles.section}>
-          <span aria-hidden="true" className={cartPageStyles.labelText2}>🛒</span>
+          <ShoppingBag aria-hidden="true" className={cartPageStyles.labelText2} />
           <h2 className={cartPageStyles.title}>Giỏ hàng của bạn đang trống</h2>
           <p className={cartPageStyles.description2}>Khám phá sản phẩm và thêm phân loại bạn yêu thích vào giỏ.</p>
-          <Link to="/" className={cartPageStyles.link2}>
+          <Link to="/search" className={cartPageStyles.link2}>
             Khám phá sản phẩm
           </Link>
         </section>
@@ -201,13 +209,15 @@ export default function CartPage() {
               </Button>
             </div>
 
-            <ul className={cartPageStyles.ul}>
-              {cart.items.map((item) => (
-                <li key={item.variantId} className={cartPageStyles.li}>
-                  <CartItem item={item} status={checks[item.variantId]} cart={cart} onChecked={updateCheck} />
-                </li>
-              ))}
-            </ul>
+            {shopGroups.map(([shopId, items]) => (
+              <CartShopGroup key={shopId} shopId={shopId} subtotal={items.reduce((sum, item) => sum + lineTotal(item), 0)}>
+                {items.map((item) => (
+                  <li key={item.variantId} className={cartPageStyles.li}>
+                    <CartItem item={item} status={checks[item.variantId]} cart={cart} onChecked={updateCheck} />
+                  </li>
+                ))}
+              </CartShopGroup>
+            ))}
           </div>
 
           {/* TÓM TẮT ĐƠN HÀNG */}
@@ -217,6 +227,8 @@ export default function CartPage() {
             <div className={cartPageStyles.container7}>
               <span className={cartPageStyles.labelText3}>Tạm tính</span>
               <strong className={cartPageStyles.strong}>{money.format(subtotal)}</strong>
+              <span className={cartPageStyles.labelText3}>Phí vận chuyển</span>
+              <span className={cartPageStyles.labelText3}>Xác nhận khi đặt hàng</span>
             </div>
             
             <p className={cartPageStyles.description6}>

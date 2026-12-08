@@ -53,12 +53,12 @@ export default function ShopProducts({ shopId }) {
   } else if (result.error) {
     // Trạng thái 2: Lỗi
     content = (
-      <div role="alert" className="grid justify-items-start gap-3 rounded-xl border border-red-200 bg-card p-5 text-sm text-red-700">
+      <div role="alert" className="grid justify-items-start gap-3 rounded-xl border border-destructive/30 bg-card p-5 text-sm text-destructive">
         <p>{result.error}</p>
         <Button variant="outline" 
           type="button" 
           onClick={handleRetry} 
-          className="min-h-11 rounded-lg border border-red-200 px-4 font-semibold hover:bg-red-50 transition-colors"
+          className="min-h-11 rounded-lg border border-destructive/30 px-4 font-semibold hover:bg-destructive-soft transition-colors"
         >
           Thử lại
         </Button>

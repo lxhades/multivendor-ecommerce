@@ -6,7 +6,7 @@ export default function ProductGallery({ media, activeUrl, onSelect, name }) {
   const [failed, setFailed] = useState([]);
   const hasMedia = activeUrl && !failed.includes(activeUrl);
   return <section aria-label="Ảnh và video sản phẩm" className="grid min-w-0 content-start gap-3">
-    <div className="grid aspect-square place-items-center overflow-hidden rounded-3xl border border-border bg-card">
+    <div className="grid aspect-square place-items-center overflow-hidden rounded-xl border border-border bg-card">
       {!hasMedia ? <p className="p-6 text-center text-sm text-muted-foreground">{activeUrl ? "Không tải được ảnh hoặc video này." : "Sản phẩm chưa có ảnh."}</p>
         : isVideo(activeUrl) ? <video key={activeUrl} src={activeUrl} controls preload="metadata" aria-label={`Video ${name}`} className="size-full object-contain"
           onError={() => setFailed((current) => [...current, activeUrl])}>Trình duyệt không hỗ trợ phát video.</video>

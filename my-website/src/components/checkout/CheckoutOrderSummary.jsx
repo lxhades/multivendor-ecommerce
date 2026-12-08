@@ -19,7 +19,7 @@ export default function CheckoutOrderSummary({ lines, orders }) {
     </ul>
     <dl className="grid gap-3 rounded-xl bg-background p-4 text-sm">
       <div className="flex justify-between gap-3"><dt>Tiền hàng</dt><dd>{money.format(subtotal)}</dd></div>
-      <div className="flex justify-between gap-3"><dt>Phí vận chuyển</dt><dd>{money.format(shipping)}</dd></div>
+      <div className="flex justify-between gap-3"><dt>Phí vận chuyển</dt><dd>{orders?.length ? money.format(shipping) : "Xác nhận khi đặt hàng"}</dd></div>
       <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-3 font-bold"><dt>{orders?.length ? "Tổng tiền đơn hàng" : "Tổng tạm tính"}</dt><dd className="text-xl text-primary">{money.format(total)}</dd></div>
     </dl>
     {!orders?.length && <p className="text-xs text-muted-foreground">Giá và tồn kho được xác nhận lại khi đặt hàng.</p>}

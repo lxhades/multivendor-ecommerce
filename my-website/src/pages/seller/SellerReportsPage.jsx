@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
-import { getMyShop } from "../../api/shop/sellerShopApi.js";
+import SellerAnalytics from "../../components/seller/analytics/SellerAnalytics.jsx";
+import SellerShopGate from "../../components/seller/SellerShopGate.jsx";
 import { getSellerDemandReport, getSellerSalesReport } from "../../api/order/sellerReportApi.js";
 import { authErrorMessage } from "../../components/auth/authHelpers.js";
 import { toast } from "../../components/common/toast.js";
@@ -13,13 +13,9 @@ const sellerReportsPageStyles = {
   formControl: "min-h-11 min-w-0 rounded-lg border border-input bg-card px-3 text-sm",
   reportTypeButton: (active) => `min-h-12 rounded-xl border px-4 text-sm font-semibold ${active ? "border-primary/40 bg-accent text-accent-foreground" : "border-border bg-card text-muted-foreground"}`,
   description: "rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground",
-  container: "grid justify-items-start gap-3 rounded-xl border border-primary/25 bg-accent p-5 text-sm",
-  link: "inline-flex min-h-11 items-center font-semibold text-primary underline",
-  errorContainer: "grid justify-items-start gap-3 rounded-xl border border-red-200 bg-card p-5 text-sm text-red-700",
-  button: "min-h-11 rounded-lg border border-red-200 px-4",
+  errorContainer: "grid justify-items-start gap-3 rounded-xl border border-destructive/30 bg-card p-5 text-sm text-destructive",
+  button: "min-h-11 rounded-lg border border-destructive/30 px-4",
   container2: "grid min-w-0 gap-5",
-  title: "text-2xl font-extrabold tracking-tight",
-  description2: "mt-1 break-words text-sm text-muted-foreground",
   container3: "flex flex-wrap gap-2",
   form: "grid gap-4 rounded-xl border border-border bg-card p-4",
   button2: "min-h-11 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground hover:border-primary/40",
@@ -34,33 +30,17 @@ const sellerReportsPageStyles = {
 };
 
 export default function SellerReportsPage() {
-  const { auth } = useOutletContext();
-  return <SellerReportsShop key={auth.user.userId} sellerId={auth.user.userId} />;
+  return <SellerShopGate>{(shop) => <Reports key={shop.id} shop={shop} />}</SellerShopGate>;
 }
-function SellerReportsShop({ sellerId }) {
-  const [result, setResult] = useState(null);
-  const [attempt, setAttempt] = useState(0);
+function Reports({ shop }) {
   const [kind, setKind] = useState("demand");
-  useEffect(() => {
-    const request = new AbortController();
-    getMyShop({ signal: request.signal }).then((shop) => {
-      if (request.signal.aborted) return;
-      if (!shop?.id || shop.sellerId !== sellerId) throw new Error("Thông tin cửa hàng không khớp tài khoản.");
-      setResult({ shop });
-    }).catch((failure) => {
-      if (request.signal.aborted) return;
-      if (failure.response?.status === 404 && (failure.response.data?.message === "Không tìm thấy shop" || failure.response.data?.error === "SHOP_NOT_FOUND")) setResult({ missingShop: true });
-      else setResult({ error: authErrorMessage(failure, "Không tải được cửa hàng.") });
-    });
-    return () => request.abort();
-  }, [sellerId, attempt]);
-  if (!result) return <p role="status" className={sellerReportsPageStyles.description}>Đang tải cửa hàng…</p>;
-  if (result.missingShop) return <div className={sellerReportsPageStyles.container}><p>Bạn chưa có cửa hàng để xem thống kê.</p><Link to="/seller/shop" className={sellerReportsPageStyles.link}>Tạo cửa hàng</Link></div>;
-  if (result.error) return <div role="alert" className={sellerReportsPageStyles.errorContainer}><p>{result.error}</p><Button variant="outline" type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className={sellerReportsPageStyles.button}>Thử lại</Button></div>;
   return <div className={sellerReportsPageStyles.container2}>
-    <div><h2 className={sellerReportsPageStyles.title}>Thống kê cửa hàng</h2><p className={sellerReportsPageStyles.description2}>Báo cáo của {result.shop.name}.</p></div>
-    <div role="group" aria-label="Loại báo cáo" className={sellerReportsPageStyles.container3}>{[["demand", "Đặt mua và hủy đơn"], ["sales", "Doanh thu và sản phẩm đã bán"]].map(([value, label]) => <Button variant="outline" key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)} className={sellerReportsPageStyles.reportTypeButton(kind === value)}>{label}</Button>)}</div>
-    <ReportContent key={kind} kind={kind} shopId={result.shop.id} />
+    <SellerAnalytics shop={shop} />
+    <section className={sellerReportsPageStyles.container2}>
+      <h3 className="text-lg font-bold">Báo cáo chi tiết</h3>
+      <div role="group" aria-label="Loại báo cáo" className={sellerReportsPageStyles.container3}>{[["demand", "Đặt mua và hủy đơn"], ["sales", "Doanh thu và sản phẩm đã bán"]].map(([value, label]) => <Button variant="outline" key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)} className={sellerReportsPageStyles.reportTypeButton(kind === value)}>{label}</Button>)}</div>
+      <ReportContent key={kind} kind={kind} shopId={shop.id} />
+    </section>
   </div>;
 }
 function ReportContent({ kind, shopId }) {

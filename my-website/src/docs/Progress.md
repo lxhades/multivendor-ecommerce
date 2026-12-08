@@ -924,3 +924,14 @@ Cập nhật này thay thế các giới hạn “chỉ tra cứu đơn” và �
 - Tailwind --font-sans/body/form controls dùng Be Vietnam Pro cho cả Buyer/Seller/Admin và dialog portal; bỏ Trebuchet MS. Giữ font-mono ở mã đơn/UUID.
 - Chỉnh line-height và tracking hero để hạn chế dấu tiếng Việt bị chật. Cập nhật UI-GUIDE và HALLOWEEN-DESIGN.
 - Chỉ cài package/sửa code/tài liệu, không chạy build/test/lint hoặc kiểm tra trình duyệt.
+
+### Xác thực email OTP và sửa hồ sơ — 06/12/2026
+
+- Thêm `/verify-email` (VerifyEmailPage, VerifyEmailForm, emailVerificationModel), luồng đăng ký và đăng nhập chuyển sang đó khi email chưa xác thực. ProfileInfo có form sửa tên, số điện thoại, ảnh đại diện (ProfileEditForm, profileModel); `useAuth.updateUser` cập nhật hồ sơ không cần tải lại.
+- Test mới `tests/email-verification.test.js` (6) xanh; `npm run build` qua; eslint sạch cho file mới. `npm test` còn 9 file fail từ trước (import.meta.env trong Node thường), không do thay đổi này. Chưa kiểm tra bằng trình duyệt.
+
+### Đăng ký shop kèm hồ sơ kinh doanh và duyệt shop — 06/12/2026
+
+- Seller: form đăng ký shop có thêm hồ sơ kinh doanh (`BusinessInfoFields`); shop `PENDING`/`REJECTED` hiện thông báo trạng thái và form nộp lại (`SellerRegistrationForm`, hiện lý do từ chối).
+- Admin: tab "Chờ duyệt" trong `/admin/shops`, dialog hồ sơ có `AdminShopReviewPanel` (duyệt có xác nhận, từ chối bắt buộc lý do); bảng ẩn nút tạm ngưng/cấm với shop chưa duyệt. `adminShopStatuses` thêm PENDING/REJECTED (nếu thiếu thì danh sách admin báo lỗi khi gặp shop chờ duyệt).
+- Test mới `tests/shop-registration.test.js` (7) xanh, build và eslint các thư mục đã sửa sạch. Chưa kiểm tra bằng trình duyệt và chưa thử với backend thật.

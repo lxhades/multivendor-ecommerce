@@ -3,7 +3,7 @@ import { getSession } from "../../api/auth/authSession.js";
 import { createCheckout, getCheckout } from "../../api/order/checkoutApi.js";
 import { getBuyerOrdersByCheckout } from "../../api/order/orderApi.js";
 import { toast } from "../common/toast.js";
-import { readCheckoutIntent, saveCheckoutIntent, clearCheckoutIntent, validateCheckout, validateCheckoutOrders, isTerminal } from "./checkoutModel.js";
+import { readCheckoutIntent, saveCheckoutIntent, clearCheckoutIntent, validateCheckout, validateCheckoutOrders, isTerminal, isPlaced } from "./checkoutModel.js";
 
 export function useCheckout(buyerId, cart, onSuccess) {
   const [recovery, setRecovery] = useState(() => readCheckoutIntent(buyerId));
@@ -33,8 +33,8 @@ export function useCheckout(buyerId, cart, onSuccess) {
     remember(next); setVerified(checkout); setError("");
     if (isTerminal(checkout.status) && finished.current !== current.key) {
       finished.current = current.key;
-      if (checkout.status === "COMPLETED") {
-        toast.success("Đặt hàng thành công. Bạn thanh toán khi nhận hàng.");
+      if (isPlaced(checkout.status)) {
+        toast.success(checkout.paymentMethod === "COD" ? "Đặt hàng thành công. Bạn thanh toán khi nhận hàng." : "Đã tạo đơn. Hãy hoàn tất thanh toán.");
         try { cart.removePurchased(current.lines); }
         catch { toast.error("Đơn đã đặt thành công nhưng chưa cập nhật được giỏ. Vui lòng kiểm tra lại giỏ hàng."); }
         try { clearCheckoutIntent(buyerId); }
@@ -53,7 +53,7 @@ export function useCheckout(buyerId, cart, onSuccess) {
       try {
         const checkout = await getCheckout(checkoutId, { signal: request.signal });
         if (request.signal.aborted || getSession()?.userId !== buyerId) return;
-        validateCheckout(checkout, { buyerId, key: intentKey });
+        validateCheckout(checkout, { buyerId, key: intentKey, input: intentRef.current?.input });
         let orders;
         if (!ordersLoaded || isTerminal(checkout.status)) {
           orders = validateCheckoutOrders(await getBuyerOrdersByCheckout(checkoutId, { signal: request.signal }), checkout);

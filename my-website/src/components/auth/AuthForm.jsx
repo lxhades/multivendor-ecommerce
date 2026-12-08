@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { registerBuyer } from "../../api/auth/authApi.js";
 import { authErrorMessage, readAuthInput } from "./authHelpers.js";
+import { isEmailNotVerified } from "./emailVerificationModel.js";
 
 const authFormStyles = {
   form:"grid gap-5",
@@ -20,7 +21,7 @@ const authFormStyles = {
   link:"inline-flex min-h-11 items-center font-semibold text-primary hover:underline",
 };
 
-export default function AuthForm({ register = false, initialEmail = "", onLogin, onRegistered, returnToCheckout = false, onForgotPassword }) {
+export default function AuthForm({ register = false, initialEmail = "", onLogin, onRegistered, onNeedVerification, returnToCheckout = false, onForgotPassword }) {
   const fieldId = useId();
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -40,14 +41,18 @@ export default function AuthForm({ register = false, initialEmail = "", onLogin,
     controller.current = request;
     try {
       if (register) {
-        await registerBuyer(input, { signal: request.signal });
+        const created = await registerBuyer(input, { signal: request.signal });
         if (!request.signal.aborted) {
-          toast.success("Đăng ký thành công. Bạn có thể đăng nhập bằng tài khoản vừa tạo.");
-          onRegistered(input.email);
+          const needsVerification = created?.emailVerified === false;
+          toast.success(needsVerification ? "Đăng ký thành công. Hãy nhập mã xác thực đã gửi qua email." : "Đăng ký thành công. Bạn có thể đăng nhập bằng tài khoản vừa tạo.");
+          onRegistered(input.email, needsVerification);
         }
       } else await onLogin(input, { signal: request.signal });
     } catch (failure) {
-      if (!request.signal.aborted) toast.error(authErrorMessage(failure));
+      if (!request.signal.aborted) {
+        if (!register && onNeedVerification && isEmailNotVerified(failure)) { toast.error("Email chưa được xác thực. Hãy nhập mã OTP."); onNeedVerification(input.email); }
+        else toast.error(authErrorMessage(failure));
+      }
     } finally {
       lock.current = false;
       if (!request.signal.aborted) setPending(false);

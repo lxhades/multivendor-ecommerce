@@ -25,7 +25,7 @@ const adminRevenuePageStyles = {
   input2: "min-h-12 min-w-0 rounded-lg border px-3",
   primaryButton: "min-h-12 self-end rounded-lg bg-primary px-4 font-bold text-white",
   description2: "text-sm text-muted-foreground",
-  errorContainer: "rounded-xl bg-red-50 p-4 text-sm text-red-700",
+  errorContainer: "rounded-xl bg-destructive-soft p-4 text-sm text-destructive",
   button2: "min-h-11 underline",
   description3: "text-xs leading-6 text-muted-foreground",
   container2: "grid gap-3 sm:grid-cols-2 xl:grid-cols-3",
@@ -96,8 +96,8 @@ function Revenue({ adminId }) {
   function changePage(next) { setResult(null); setShops({}); setPage(next); }
   const data = result?.data;
   return <div className={adminRevenuePageStyles.container}>
-    <header className={adminRevenuePageStyles.header}><h2 className={adminRevenuePageStyles.title}>Thống kê đối soát doanh thu</h2><Button variant="outline" type="button" onClick={refresh} disabled={!result || Boolean(selectedShop)} className={adminRevenuePageStyles.button}>Tải lại</Button></header>
-    <p className={adminRevenuePageStyles.description}>Server tổng hợp đơn DELIVERED theo updatedAt, múi giờ Việt Nam và bao gồm ngày kết thúc. PAID là trạng thái thanh toán đơn, chưa chứng minh tiền đã về ngân hàng. Chưa có phí nền tảng, hoàn tiền, sổ công nợ hoặc chốt/chuyển tiền cho shop.</p>
+    <header className={adminRevenuePageStyles.header}><h2 className={adminRevenuePageStyles.title}>Doanh thu theo cửa hàng</h2><Button variant="outline" type="button" onClick={refresh} disabled={!result || Boolean(selectedShop)} className={adminRevenuePageStyles.button}>Tải lại</Button></header>
+    <p className={adminRevenuePageStyles.description}>Server tổng hợp đơn DELIVERED theo updatedAt, múi giờ Việt Nam và bao gồm ngày kết thúc. PAID là trạng thái thanh toán đơn, chưa chứng minh tiền đã về ngân hàng. Hoa hồng và chi trả cho shop nằm ở mục Đối soát.</p>
     <form onSubmit={apply}><fieldset disabled={Boolean(selectedShop)} className={adminRevenuePageStyles.filters}><label className={adminRevenuePageStyles.label}>Từ ngày<Input type="date" required value={draft.from} onChange={(event) => setDraft((current) => ({ ...current, from: event.target.value }))} className={adminRevenuePageStyles.input} /></label><label className={adminRevenuePageStyles.label}>Đến ngày<Input type="date" required value={draft.to} onChange={(event) => setDraft((current) => ({ ...current, to: event.target.value }))} className={adminRevenuePageStyles.input} /></label><label className={adminRevenuePageStyles.label2}>Mã shop (tùy chọn)<Input value={draft.shopId} maxLength={36} onChange={(event) => setDraft((current) => ({ ...current, shopId: event.target.value }))} placeholder="Để trống: toàn hệ thống" className={adminRevenuePageStyles.input2} /></label><Button variant="default" type="submit" className={adminRevenuePageStyles.primaryButton}>Xem thống kê</Button></fieldset></form>
     <p className={adminRevenuePageStyles.description2}>Kỳ áp dụng: {filters.from} → {filters.to}{filters.shopId ? ` · Shop: ${filters.shopId}` : " · Toàn hệ thống"}</p>
     {!result ? <p role="status">Đang tổng hợp báo cáo trên server…</p> : result.error ? <div role="alert" className={adminRevenuePageStyles.errorContainer}><p>{result.error}</p><Button variant="outline" type="button" onClick={refresh} className={adminRevenuePageStyles.button2}>Thử lại</Button></div> : <>

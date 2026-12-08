@@ -23,3 +23,8 @@ export async function setAdminUserStatus(userId, status, options) {
   const { data } = await axiosClient.patch(`/api/users/admin/${encodeURIComponent(userId)}/status`, { status }, options);
   return data.data;
 }
+
+export async function setAdminUserRole(userId, role, options) {
+  const { data } = await axiosClient.patch(`/api/users/admin/${encodeURIComponent(userId)}/role`, { role }, options);
+  return data.data;
+}

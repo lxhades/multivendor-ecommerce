@@ -4,7 +4,7 @@ import { cancelBuyerOrder, getBuyerOrder } from "../../api/order/orderApi.js";
 import { authErrorMessage } from "../auth/authHelpers.js";
 import { registerToastHost, toast } from "../common/toast.js";
 import { isMediaUrl, money } from "../product/productHelpers.js";
-import { canCancelOrder, orderDate, orderStatuses, paymentStatuses, validateBuyerOrder } from "./orderHelpers.js";
+import { canCancelOrder, orderDate, orderStatuses, paymentMethods, paymentStatuses, validateBuyerOrder } from "./orderHelpers.js";
 
 import OrderReviews from "./OrderReviews.jsx";
 
@@ -62,19 +62,19 @@ export default function OrderDetailDialog({ orderId, buyerId, onClose, onChanged
     }
   }
   const order = result?.order;
-  return <dialog ref={dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); close(); }} onClick={(event) => { if (event.target === event.currentTarget) close(); }} className="m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-3xl overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-night/50">
+  return <dialog ref={dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); close(); }} onClick={(event) => { if (event.target === event.currentTarget) close(); }} className="m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-3xl overflow-y-auto rounded-xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-secondary/50">
     <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border/60 bg-card px-5 py-3">
       <h2 id={titleId} className="text-xl font-bold">Chi tiết đơn hàng</h2>
       <Button variant="outline" type="button" onClick={close} disabled={pending || reviewPending} aria-label="Đóng chi tiết đơn hàng" className="min-h-11 min-w-11 rounded-lg text-2xl disabled:opacity-50">×</Button>
     </div>
     <div className="grid gap-5 p-5 sm:p-7" aria-busy={pending || reviewPending}>
-      {!result ? <p role="status" className="text-sm text-muted-foreground">Đang tải chi tiết đơn hàng…</p> : result.error ? <div role="alert" className="grid gap-3 text-sm text-red-700"><p>{result.error}</p><Button variant="outline" type="button" onClick={refresh} className="min-h-11 rounded-lg border px-4">Thử lại</Button></div> : <>
+      {!result ? <p role="status" className="text-sm text-muted-foreground">Đang tải chi tiết đơn hàng…</p> : result.error ? <div role="alert" className="grid gap-3 text-sm text-destructive"><p>{result.error}</p><Button variant="outline" type="button" onClick={refresh} className="min-h-11 rounded-lg border px-4">Thử lại</Button></div> : <>
         <div className="grid gap-2 text-sm">
           <p className="break-all"><strong>Mã đơn:</strong> {order.id}</p>
           <p><strong>Trạng thái:</strong> {orderStatuses[order.orderStatus] ?? order.orderStatus}</p>
           <p><strong>Ngày đặt:</strong> {orderDate(order.createdAt)}</p>
           <p><strong>Cập nhật:</strong> {orderDate(order.updatedAt)}</p>
-          <p><strong>Thanh toán:</strong> {order.paymentMethod === "COD" ? "Thanh toán khi nhận hàng (COD)" : order.paymentMethod} · {paymentStatuses[order.paymentStatus] ?? order.paymentStatus}</p>
+          <p><strong>Thanh toán:</strong> {paymentMethods[order.paymentMethod] ?? order.paymentMethod} · {paymentStatuses[order.paymentStatus] ?? order.paymentStatus}</p>
         </div>
         <section><h3 className="mb-2 font-bold">Thông tin nhận hàng</h3><p className="whitespace-pre-line break-words text-sm leading-7 text-muted-foreground">{order.shippingAddress || "Chưa có thông tin nhận hàng"}</p></section>
         <section><h3 className="font-bold">Sản phẩm</h3><ul className="divide-y divide-border">
@@ -88,10 +88,11 @@ export default function OrderDetailDialog({ orderId, buyerId, onClose, onChanged
           <div className="flex justify-between gap-3"><dt>Phí vận chuyển</dt><dd>{money.format(order.shippingFee)}</dd></div>
           <div className="flex justify-between gap-3 border-t border-border pt-3 font-bold"><dt>Tổng thanh toán</dt><dd className="text-lg text-primary">{money.format(order.totalAmount)}</dd></div>
         </dl>
-        {canCancelOrder(order) ? confirming ? <div className="grid gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-          <p className="text-sm text-red-800">Bạn có chắc muốn hủy đơn hàng này?</p>
-          <div className="flex flex-wrap gap-3"><Button variant="destructive" type="button" disabled={pending || reviewPending} onClick={() => void cancel()} className="min-h-11 rounded-lg bg-red-600 px-4 text-sm font-bold text-white disabled:opacity-50">{pending ? "Đang hủy…" : "Xác nhận hủy đơn"}</Button><Button variant="outline" type="button" disabled={pending || reviewPending} onClick={() => setConfirming(false)} className="min-h-11 rounded-lg border border-input bg-card px-4 text-sm">Giữ đơn hàng</Button></div>
-        </div> : <Button variant="outline" type="button" onClick={() => setConfirming(true)} className="min-h-11 rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-700">Hủy đơn hàng</Button> : <p className="text-xs leading-6 text-muted-foreground">{order.orderStatus === "CANCELLED" ? "Đơn hàng đã được hủy." : "Chỉ có thể hủy đơn COD đã xác nhận và chưa thanh toán."}</p>}
+        {order.orderStatus === "PENDING_PAYMENT" && <Button asChild className="min-h-11"><a href={`/payment/result?checkoutId=${encodeURIComponent(order.checkoutId)}`}>Thanh toán đơn này</a></Button>}
+        {canCancelOrder(order) ? confirming ? <div className="grid gap-3 rounded-xl border border-destructive/30 bg-destructive-soft p-4">
+          <p className="text-sm text-destructive">Bạn có chắc muốn hủy đơn hàng này?{order.paymentStatus === "PAID" && " Tiền đã trả sẽ được hoàn lại."}</p>
+          <div className="flex flex-wrap gap-3"><Button variant="destructive" type="button" disabled={pending || reviewPending} onClick={() => void cancel()} className="min-h-11 rounded-lg bg-destructive px-4 text-sm font-bold text-white disabled:opacity-50">{pending ? "Đang hủy…" : "Xác nhận hủy đơn"}</Button><Button variant="outline" type="button" disabled={pending || reviewPending} onClick={() => setConfirming(false)} className="min-h-11 rounded-lg border border-input bg-card px-4 text-sm">Giữ đơn hàng</Button></div>
+        </div> : <Button variant="outline" type="button" onClick={() => setConfirming(true)} className="min-h-11 rounded-lg border border-destructive/30 px-4 text-sm font-semibold text-destructive">Hủy đơn hàng</Button> : <p className="text-xs leading-6 text-muted-foreground">{order.orderStatus === "CANCELLED" ? "Đơn hàng đã được hủy." : order.orderStatus === "PENDING_PAYMENT" ? "Đơn sẽ tự hủy nếu không thanh toán trước hạn." : "Chỉ có thể hủy đơn đã xác nhận và chưa giao."}</p>}
         <OrderReviews order={order} reviewed={reviewed} pending={reviewPending} onBusyChange={setReviewBusy} onComplete={(productId, outcome) => setReviewed((current) => ({ ...current, [productId]: outcome }))} />
         <Button variant="outline" type="button" disabled={pending || reviewPending} onClick={refresh} className="min-h-11 rounded-lg border border-border px-4 text-sm font-semibold disabled:opacity-50">Cập nhật trạng thái</Button>
       </>}

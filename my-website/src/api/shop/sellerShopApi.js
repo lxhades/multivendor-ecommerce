@@ -22,3 +22,9 @@ export async function closeSellerShop(shopId, options) {
 export async function reopenSellerShop(shopId, options) {
   await axiosClient.patch(`/api/shops/seller/${encodeURIComponent(shopId)}`, undefined, options);
 }
+
+/** Sửa hồ sơ kinh doanh và nộp lại (shop PENDING hoặc REJECTED). */
+export async function resubmitShopRegistration(shopId, business, options) {
+  const { data } = await axiosClient.put(`/api/shops/seller/${encodeURIComponent(shopId)}/registration`, business, options);
+  return data.data;
+}

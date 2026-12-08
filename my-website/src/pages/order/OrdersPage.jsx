@@ -1,79 +1,76 @@
-import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { Link, Navigate, useOutletContext } from "react-router-dom";
-import { getBuyerOrders } from "../../api/order/orderApi.js";
-import { authErrorMessage } from "../../components/auth/authHelpers.js";
+import { Link, useOutletContext } from "react-router-dom";
+import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+import { getShop } from "../../api/shop/shopApi.js";
+import { EmptyState, ErrorState } from "../../components/common/StateBlock.jsx";
 import OrderCard from "../../components/order/OrderCard.jsx";
 import OrderDetailDialog from "../../components/order/OrderDetailDialog.jsx";
-import { orderStatuses, validateBuyerOrder } from "../../components/order/orderHelpers.js";
+import { useBuyerOrders } from "../../components/order/useBuyerOrders.js";
 
+const tabs = [
+  ["all", "Tất cả", null],
+  ["pending", "Chờ xác nhận", ["PENDING", "PENDING_PAYMENT"]],
+  ["preparing", "Chờ lấy hàng", ["CONFIRMED", "PROCESSING"]],
+  ["shipping", "Đang giao", ["SHIPPED"]],
+  ["done", "Hoàn thành", ["DELIVERED"]],
+  ["cancelled", "Đã hủy", ["CANCELLED"]],
+];
 const ordersPageStyles = {
-  description: "mx-auto max-w-5xl px-4 py-12 text-sm text-muted-foreground",
-  page: "mx-auto grid max-w-5xl justify-items-start gap-3 px-4 py-12 text-sm",
-  errorDescription: "text-red-700",
-  button: "min-h-11 rounded-lg border border-input px-4",
-  button2: "min-h-11 text-primary underline",
-  page2: "mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:px-8",
-  container: "flex flex-wrap items-center justify-between gap-3",
-  description2: "text-sm font-semibold text-primary",
-  heading: "mt-1 text-2xl font-extrabold sm:text-3xl",
-  description3: "mt-2 text-sm text-muted-foreground",
-  link: "inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold",
-  label: "flex flex-wrap items-center gap-3 text-sm font-semibold",
-  select: "min-h-11 rounded-lg border border-input bg-card px-3",
-  button3: "min-h-11 rounded-lg border border-border bg-card px-4 text-sm font-semibold disabled:opacity-50",
-  description4: "py-8 text-sm text-muted-foreground",
-  errorContainer: "grid justify-items-start gap-3 rounded-xl border border-red-200 bg-card p-5 text-sm text-red-700",
-  button4: "min-h-11 rounded-lg border border-red-200 px-4",
-  description5: "rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground",
-  ul: "grid gap-4",
+  page: "grid min-w-0 gap-3",
+  tabs: "flex overflow-x-auto rounded-xl border bg-card",
+  tab: "min-h-12 flex-1 shrink-0 whitespace-nowrap border-b-2 px-4 text-sm font-semibold transition-colors",
 };
 
 export default function OrdersPage() {
   const { auth } = useOutletContext();
-  if (auth.checking || auth.signingOut) return <p role="status" className={ordersPageStyles.description}>Đang xác minh tài khoản…</p>;
-  if (auth.sessionError) return <div role="alert" className={ordersPageStyles.page}>
-    <p className={ordersPageStyles.errorDescription}>{auth.sessionError}</p>
-    <Button variant="outline" type="button" onClick={auth.retry} className={ordersPageStyles.button}>Thử lại</Button>
-    <Button variant="outline" type="button" onClick={() => void auth.signOut()} className={ordersPageStyles.button2}>Đăng nhập lại</Button>
-  </div>;
-  if (!auth.user) return <Navigate to="/login" state={{ returnToOrders: true }} replace />;
   return <BuyerOrders key={auth.user.userId} buyerId={auth.user.userId} />;
 }
 
 function BuyerOrders({ buyerId }) {
-  const [result, setResult] = useState(null);
-  const [attempt, setAttempt] = useState(0);
+  const { result, refresh } = useBuyerOrders(buyerId);
   const [selected, setSelected] = useState(null);
-  const [status, setStatus] = useState("");
-  useEffect(() => {
-    const request = new AbortController();
-    getBuyerOrders({ signal: request.signal }).then((orders) => {
-      if (request.signal.aborted) return;
-      if (!Array.isArray(orders)) throw new Error("Danh sách đơn hàng không hợp lệ.");
-      const checked = orders.map((order) => validateBuyerOrder(order, buyerId));
-      setResult({ orders: checked.toSorted((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)) });
-    }).catch((failure) => {
-      if (!request.signal.aborted) setResult({ error: authErrorMessage(failure, "Không tải được danh sách đơn hàng.") });
-    });
-    return () => request.abort();
-  }, [buyerId, attempt]);
-  function refresh() { setResult(null); setAttempt((value) => value + 1); }
-  const orders = result?.orders?.filter((order) => !status || order.orderStatus === status) ?? [];
-  return <div className={ordersPageStyles.page2}>
-    <div className={ordersPageStyles.container}>
-      <div><p className={ordersPageStyles.description2}>Tài khoản của bạn</p><h1 className={ordersPageStyles.heading}>Đơn hàng của tôi</h1><p className={ordersPageStyles.description3}>Chọn một đơn hàng để xem chi tiết và các thao tác khả dụng.</p></div>
-      <Link to="/" className={ordersPageStyles.link}>Tiếp tục mua sắm</Link>
+  const [tab, setTab] = useState("all");
+  const [term, setTerm] = useState("");
+  const shopNames = useShopNames(result?.orders);
+  const statuses = tabs.find(([key]) => key === tab)[2];
+  const keyword = term.trim().toLocaleLowerCase("vi");
+  const orders = result?.orders?.filter((order) => (!statuses || statuses.includes(order.orderStatus)) &&
+    (!keyword || [order.id, shopNames[order.shopId], ...order.items.map((item) => item.productName)].join(" ").toLocaleLowerCase("vi").includes(keyword))) ?? [];
+
+  return <div className={ordersPageStyles.page}>
+    <h1 className="sr-only">Đơn mua</h1>
+    <div role="group" aria-label="Lọc theo trạng thái" className={ordersPageStyles.tabs}>
+      {tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={cn(ordersPageStyles.tab, tab === key ? "border-marigold text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>{label}</button>)}
     </div>
-    <div className={ordersPageStyles.container}>
-      <label className={ordersPageStyles.label}>Trạng thái
-        <select value={status} onChange={(event) => setStatus(event.target.value)} className={ordersPageStyles.select}><option value="">Tất cả</option>{Object.entries(orderStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-      </label>
-      <Button variant="outline" type="button" onClick={refresh} disabled={!result} className={ordersPageStyles.button3}>Tải lại</Button>
+    <div className="relative">
+      <Search aria-hidden="true" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input type="search" value={term} onChange={(event) => setTerm(event.target.value)} aria-label="Tìm đơn hàng" placeholder="Tìm theo tên shop, mã đơn hoặc tên sản phẩm" className="pl-10" />
     </div>
-    {!result ? <p role="status" className={ordersPageStyles.description4}>Đang tải đơn hàng…</p> : result.error ? <div role="alert" className={ordersPageStyles.errorContainer}><p>{result.error}</p><Button variant="outline" type="button" onClick={refresh} className={ordersPageStyles.button4}>Thử lại</Button></div>
-      : !orders.length ? <p className={ordersPageStyles.description5}>{result.orders.length ? "Không có đơn hàng ở trạng thái này." : "Bạn chưa có đơn hàng nào."}</p>
-      : <ul className={ordersPageStyles.ul}>{orders.map((order) => <OrderCard key={order.id} order={order} onOpen={setSelected} />)}</ul>}
+    {!result ? <div role="status" className="grid gap-3"><span className="sr-only">Đang tải đơn hàng…</span><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
+      : result.error ? <ErrorState message={result.error} onRetry={refresh} />
+      : !orders.length ? <EmptyState title={result.orders.length ? "Không có đơn hàng phù hợp." : "Bạn chưa có đơn hàng nào."} description={result.orders.length ? "Thử tab khác hoặc đổi từ khóa tìm kiếm." : "Đơn đã đặt sẽ xuất hiện ở đây."}>{!result.orders.length && <Button asChild><Link to="/search">Mua sắm ngay</Link></Button>}</EmptyState>
+      : <ul className="grid gap-3">{orders.map((order) => <OrderCard key={order.id} order={order} shopName={shopNames[order.shopId]} onOpen={setSelected} />)}</ul>}
+    {result?.orders && <Button type="button" variant="ghost" className="justify-self-center" onClick={refresh}>Tải lại</Button>}
     {selected && <OrderDetailDialog key={selected} orderId={selected} buyerId={buyerId} onClose={() => setSelected(null)} onChanged={refresh} />}
   </div>;
+}
+
+function useShopNames(orders) {
+  const [names, setNames] = useState({});
+  const ids = [...new Set((orders ?? []).map((order) => order.shopId).filter(Boolean))].sort().join(",");
+  useEffect(() => {
+    if (!ids) return;
+    const request = new AbortController();
+    for (const id of ids.split(",")) {
+      getShop(id, { signal: request.signal, skipAuth: true })
+        .then((shop) => { if (!request.signal.aborted && shop?.id === id) setNames((current) => ({ ...current, [id]: shop.name })); })
+        .catch(() => { /* Không có tên thì thẻ đơn ghi "Cửa hàng". */ });
+    }
+    return () => request.abort();
+  }, [ids]);
+  return names;
 }

@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getSession, waitForSessionRefresh } from "./auth/authSession.js";
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env.DEV
+  baseURL: import.meta.env?.DEV
   ? 'http://localhost:8000'
   : '', 
   headers: {

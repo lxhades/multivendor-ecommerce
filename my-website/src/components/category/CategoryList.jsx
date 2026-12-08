@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { getCategories } from "../../api/category/categoryApi.js";
 import CategoryCard from "./CategoryCard";
+import { ErrorState } from "../common/StateBlock.jsx";
 
 export default function CategoryList() {
   const [params] = useSearchParams();
@@ -37,17 +38,14 @@ export default function CategoryList() {
 
   return <section id="categories" aria-labelledby="categories-heading" className="grid min-w-0 scroll-mt-6 gap-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="categories-heading" className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Mua sắm theo danh mục</h2>
+      <h2 id="categories-heading" className="text-2xl font-extrabold">Mua sắm theo danh mục</h2>
       {selectedId && <Button variant="outline" type="button" onClick={() => selectCategory(null)} className="min-h-11 rounded-lg border border-primary/25 bg-card px-3 text-sm font-semibold text-primary hover:bg-accent">Tất cả sản phẩm</Button>}
     </div>
     {!result && <p role="status" className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">Đang tải danh mục…</p>}
-    {result?.error && <div role="alert" className="rounded-xl border border-red-200 bg-card p-4 text-sm text-red-700">
-      <p>{result.error}</p>
-      <Button variant="outline" type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-2 min-h-11 rounded-lg border border-red-200 px-3 font-semibold">Thử lại</Button>
-    </div>}
+    {result?.error && <ErrorState message={result.error} onRetry={() => { setResult(null); setAttempt((value) => value + 1); }} />}
     {result?.categories?.length === 0 && <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">Chưa có danh mục đang hoạt động.</p>}
-    {result?.categories?.length > 0 && <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      {result.categories.map((category) => <li key={category.id} className="min-w-0 [&>button]:w-full">
+    {result?.categories?.length > 0 && <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+      {result.categories.map((category) => <li key={category.id} className="w-44 shrink-0 snap-start sm:w-auto sm:min-w-0">
         <CategoryCard category={category} selected={selectedId === category.id} onSelect={selectCategory} />
       </li>)}
     </ul>}

@@ -24,7 +24,7 @@
 | POST | /auth/refresh | Làm mới cặp token | RefreshTokenRequest | RefreshTokenResult | Public, refresh token |
 | POST | /auth/logout | Thu hồi refresh token | RefreshTokenRequest | Void | Public, refresh token |
 | POST | /auth/me/register-seller | Đăng ký vai trò người bán | — | Void | BUYER |
-| POST | /auth/registerAdmin | Cấp vai trò quản trị | Query `userId` | Void | **Public privilege escalation. Exclude from UI.** |
+| PATCH | /api/users/admin/{userId}/role | Admin đổi vai trò | `{ role }` | AdminUserResult | Thay cho /auth/registerAdmin đã xóa. |
 | GET | /auth/users/{userId}/addresses | Liệt kê địa chỉ đã lưu | — | AddressResult[] | Authenticated, same user |
 | POST | /auth/users/{userId}/addresses | Thêm địa chỉ | AddAddressRequest | 201 AddressResult | Authenticated, same user |
 | PUT | /auth/users/{userId}/addresses/{addressId} | Sửa địa chỉ | UpdateAddressRequest | AddressResult | Authenticated, same user |
@@ -552,3 +552,16 @@ Chưa có API ledger/payout/settlement/refund/commission; không suy ra doanh th
 - Báo cáo server chỉ DELIVERED theo updatedAt; summary toàn phạm vi lọc, không phụ thuộc phân trang. Bảng chỉ gồm shop có đơn khớp kỳ, sort tiền hàng giảm dần; không có dòng shop doanh thu 0 nếu không phát sinh. UI bỏ tổng hợp/tải toàn bộ đơn từng shop và bỏ tìm shop-name cục bộ cũ; có lọc UUID shop trên server. Chỉ GET admin shop để bổ sung tên tối đa 10 shop trong trang, 4 request đồng thời; lỗi tên không chặn số liệu.
 - Số tiền JSON number phải là số nguyên an toàn trong UI; số lớn vượt giới hạn báo lỗi, không âm thầm làm tròn. PAID chưa đồng nghĩa đối soát thực thu; chưa có chốt/chuyển tiền. API cũ giữ tương thích.
 - Backend contract chi tiết tại backend/multivendor/docs/API-FRONTEND.md. Không chạy build/test/lint hoặc API/migration thật trong bước này.
+
+### Xác thực email và sửa hồ sơ — 06/12/2026
+
+- `verifyEmail({email, code})` → POST `/auth/verify-email` (công khai, `skipAuth`). `resendVerification(email)` → POST `/auth/resend-verification`, luôn 200. `updateProfile({fullName, phone, avatarUrl})` → PUT `/auth/me`, trả `CurrentUserResult` (`userId,email,phone,status,role,fullName,avatarUrl,emailVerified`).
+- Đăng ký trả `emailVerified`; `false` thì chuyển `/verify-email`. Đăng nhập tài khoản chưa xác thực nhận 403 "chưa được xác thực" (nhận diện bằng `isEmailNotVerified`, body lỗi không có `code`) rồi chuyển `/verify-email` (chưa có mã, người dùng bấm "Gửi lại mã").
+- OTP 6 số; gửi lại cách nhau 60 giây (đếm ngược ở UI, server vẫn chặn 429). `avatarUrl` phải là http(s), rỗng để xóa; ảnh upload `/media/...` là đường dẫn tương đối nên chưa dùng được.
+
+### Đăng ký shop kèm hồ sơ kinh doanh và duyệt shop — 06/12/2026
+
+- `createSellerShop` giờ bắt buộc `business`: `{ownerName, businessLicenseNumber, licenseImageUrl (http/https), taxCode (10 hoặc 13 số), bankName, bankAccountNumber (6–30 số), bankAccountName}`. Shop mới ở trạng thái `PENDING`. `resubmitShopRegistration(shopId, business)` → PUT `/api/shops/seller/{id}/registration` khi `PENDING`/`REJECTED`.
+- Shop trả thêm `business`, `rejectionReason`, `reviewedBy`, `reviewedAt`. Trạng thái mới `PENDING`, `REJECTED`; chỉ `ACTIVE` mới bán và hiện công khai.
+- Admin: `getPendingShops` → GET `/api/shops/admin/pending` (phân trang, cũ nhất trước); `approveShop(id)` → POST `.../approve`; `rejectShop(id, reason)` → POST `.../reject` (`reason` bắt buộc, tối đa 500). `PATCH .../status` không dùng cho `PENDING`/`REJECTED` (UI chỉ cho đặt ACTIVE/SUSPENDED/CLOSED/BANNED).
+- Ảnh giấy phép nhập là URL http(s) tuyệt đối vì `/media/...` upload là đường dẫn tương đối, backend từ chối.

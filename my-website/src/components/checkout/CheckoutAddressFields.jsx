@@ -31,7 +31,7 @@ function UserAddresses({ buyerId, onReady }) {
     return () => request.abort();
   }, [buyerId, attempt, onReady]);
 
-  if (!buyerId) return <p role="alert" className="text-sm text-red-700">Chưa xác định được tài khoản nhận hàng.</p>;
+  if (!buyerId) return <p role="alert" className="text-sm text-destructive">Chưa xác định được tài khoản nhận hàng.</p>;
   if (!result) return <p role="status" className="text-sm text-muted-foreground">Đang tải địa chỉ nhận hàng…</p>;
   function retry() { onReady(false); setResult(null); setAttempt((value) => value + 1); }
   return <CheckoutAddressForm addresses={result.addresses} error={result.error} retry={retry} />;
@@ -48,7 +48,7 @@ export function CheckoutAddressForm({ addresses, error, retry }) {
 
   return <section className="grid gap-4">
     <h3 className="font-bold text-foreground">Thông tin người nhận</h3>
-    {error && <div role="alert" className="text-sm text-amber-800">{error} <Button variant="outline" type="button" onClick={retry} className="min-h-11 rounded px-2 underline">Thử lại</Button></div>}
+    {error && <div role="alert" className="text-sm text-warning">{error} <Button variant="outline" type="button" onClick={retry} className="min-h-11 rounded px-2 underline">Thử lại</Button></div>}
     {addresses.length > 0 ? <label className="grid gap-2 text-sm font-semibold text-foreground">Địa chỉ nhận hàng
       <select value={choice} onChange={(event) => setSelected(event.target.value)} className={field}>
         {addresses.map((address) => <option key={address.addressId} value={String(address.addressId)}>{address.receiverName} · {address.detail}, {address.location}{isDefaultAddress(address) ? " (Mặc định)" : ""}</option>)}

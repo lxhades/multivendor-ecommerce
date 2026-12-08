@@ -62,7 +62,7 @@ export default function ProfileAddresses({ userId }) {
 
   function retry() { setResult(null); setAttempt((value) => value + 1); }
   const addresses = result?.addresses?.toSorted((a, b) => Number(isDefaultAddress(b)) - Number(isDefaultAddress(a)));
-  return <section aria-labelledby="profile-addresses-title" className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+  return <section aria-labelledby="profile-addresses-title" className="rounded-xl border border-border bg-card p-5 sm:p-7">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="profile-addresses-title" className="text-lg font-bold text-foreground">Địa chỉ nhận hàng</h2>
       <Button variant="default" type="button" disabled={pending || !result?.addresses || Boolean(editor)} onClick={() => setEditor({ address: null })} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-white disabled:opacity-50">Thêm địa chỉ</Button>
@@ -71,9 +71,9 @@ export default function ProfileAddresses({ userId }) {
     {editor && <AddressForm key={editor.address?.addressId ?? "new"} address={editor.address} pending={pending} onSave={save} onCancel={() => { if (!lock.current) setEditor(null); }} />}
     <ConfirmDialog isOpen={Boolean(deleting)} title="Xóa địa chỉ nhận hàng?" message={`Bạn muốn xóa địa chỉ của ${deleting?.receiverName ?? "người nhận"}?`} confirmText={pending ? "Đang xóa…" : "Xóa địa chỉ"} busy={pending} onConfirm={remove} onCancel={() => { if (!lock.current) setDeleting(null); }} />
     {!result ? <p role="status" className="mt-5 text-sm text-muted-foreground">Đang tải địa chỉ…</p>
-      : result.error ? <div role="alert" className="mt-5 grid justify-items-start gap-2 text-sm text-red-700">
+      : result.error ? <div role="alert" className="mt-5 grid justify-items-start gap-2 text-sm text-destructive">
         <p>{result.error}</p>
-        <Button variant="outline" type="button" onClick={retry} className="min-h-11 rounded-lg border border-red-200 px-4 font-semibold">Thử lại</Button>
+        <Button variant="outline" type="button" onClick={retry} className="min-h-11 rounded-lg border border-destructive/30 px-4 font-semibold">Thử lại</Button>
       </div>
       : !addresses.length ? <p className="mt-5 rounded-xl bg-background p-4 text-sm text-muted-foreground">Bạn chưa có địa chỉ nhận hàng đã lưu.</p>
       : <ul className="mt-5 grid gap-4">
@@ -86,7 +86,7 @@ export default function ProfileAddresses({ userId }) {
           <p className="mt-1 whitespace-pre-line break-words text-sm leading-6 text-muted-foreground">{[address.detail, address.location].filter(Boolean).join(", ") || "Chưa có thông tin địa chỉ"}</p>
           <div className="mt-3 flex gap-3">
             <Button variant="outline" type="button" disabled={pending || Boolean(editor)} onClick={() => setEditor({ address })} className="min-h-11 rounded-lg border border-input bg-card px-4 text-sm font-semibold disabled:opacity-50">Sửa</Button>
-            <Button variant="outline" type="button" disabled={pending || Boolean(editor)} onClick={() => setDeleting(address)} className="min-h-11 rounded-lg border border-red-200 bg-card px-4 text-sm font-semibold text-red-700 disabled:opacity-50">Xóa</Button>
+            <Button variant="outline" type="button" disabled={pending || Boolean(editor)} onClick={() => setDeleting(address)} className="min-h-11 rounded-lg border border-destructive/30 bg-card px-4 text-sm font-semibold text-destructive disabled:opacity-50">Xóa</Button>
           </div>
         </li>)}
       </ul>}

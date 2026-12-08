@@ -3,12 +3,12 @@ import { Shapes } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isMediaUrl } from "../product/productHelpers.js";
 const categoryStyles = {
-  card: "group flex min-h-32 w-full min-w-0 flex-col items-center justify-center gap-3 rounded-2xl border px-3 py-5 text-center transition-colors",
+  card: "flex min-h-16 w-full min-w-0 items-center gap-3 rounded-xl border p-2 pr-3 text-left transition-colors",
   selected: "border-primary bg-accent text-accent-foreground",
-  idle: "border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent/40",
-  imageWrap: "grid size-14 place-items-center overflow-hidden rounded-xl bg-muted/60 sm:size-16",
-  image: "size-full object-contain p-1.5",
-  title: "line-clamp-2 text-xs font-semibold leading-5 sm:text-sm",
+  idle: "border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent/50",
+  imageWrap: "grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted",
+  image: "size-full object-contain p-1",
+  title: "line-clamp-2 text-sm leading-5 font-semibold",
 };
 
 export default function CategoryCard({category,selected=false,onSelect}) {

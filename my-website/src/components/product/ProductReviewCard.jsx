@@ -29,15 +29,15 @@ function ProductReviews({ productId }) {
   }
 
   const data = result?.data;
-  return <section aria-labelledby={titleId} className="grid min-w-0 gap-5 rounded-2xl border border-border bg-card p-5 sm:p-7">
+  return <section aria-labelledby={titleId} className="grid min-w-0 gap-5 rounded-xl border border-border bg-card p-5 sm:p-7">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id={titleId} className="text-lg font-bold text-foreground">Bình luận & đánh giá</h2>
       {data && <span className="text-sm text-muted-foreground">{data.totalElements.toLocaleString("vi-VN")} đánh giá</span>}
     </div>
     {!result && <p role="status" className="py-3 text-sm text-muted-foreground">Đang tải đánh giá…</p>}
-    {result?.error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+    {result?.error && <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive-soft p-4 text-sm text-destructive">
       <p>{result.error}</p>
-      <Button variant="outline" type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-3 min-h-11 rounded-lg border border-red-200 bg-card px-3 font-semibold">Thử lại</Button>
+      <Button variant="outline" type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-3 min-h-11 rounded-lg border border-destructive/30 bg-card px-3 font-semibold">Thử lại</Button>
     </div>}
     {data && <>
       {data.totalElements > 0 ? <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/15 bg-accent p-4 sm:gap-5">

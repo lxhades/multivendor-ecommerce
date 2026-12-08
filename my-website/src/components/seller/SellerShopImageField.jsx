@@ -18,7 +18,7 @@ export default function SellerShopImageField({ label, currentUrl, selection, onS
     <p className="text-sm font-semibold text-foreground">{label}</p>
     <ImagePreview key={selection?.id ?? currentUrl ?? "empty"} file={selection?.file} url={currentUrl} label={label} round={round} />
     <label className="grid gap-2 text-sm"><span className="sr-only">Chọn {label.toLowerCase()}</span><Input type="file" accept="image/jpeg,image/png,image/webp" disabled={pending} onChange={choose} className="min-h-11 w-full min-w-0 rounded-lg border border-input bg-card p-2 file:mr-2 file:rounded file:border-0 file:bg-accent file:px-3 file:py-2 file:text-accent-foreground" /></label>
-    {selection && <div className="flex flex-wrap items-center gap-2"><p className="min-w-0 break-words text-xs text-muted-foreground">{selection.file.name}</p><Button variant="outline" type="button" disabled={pending} onClick={() => onSelect(null)} className="min-h-11 text-xs font-semibold text-red-700">Bỏ ảnh mới</Button></div>}
+    {selection && <div className="flex flex-wrap items-center gap-2"><p className="min-w-0 break-words text-xs text-muted-foreground">{selection.file.name}</p><Button variant="outline" type="button" disabled={pending} onClick={() => onSelect(null)} className="min-h-11 text-xs font-semibold text-destructive">Bỏ ảnh mới</Button></div>}
   </div>;
 }
 

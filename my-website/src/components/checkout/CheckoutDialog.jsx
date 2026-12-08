@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useCartAvailability } from "../cart/useCartAvailability.js";
 import { toast, registerToastHost } from "../common/toast.js";
 import { useCheckout } from "./useCheckout.js";
-import { checkoutLabels, isTerminal, makeCheckoutIntent, shippingAddressFromForm } from "./checkoutModel.js";
+import { checkoutLabels, isTerminal, isPlaced, makeCheckoutIntent, paymentChoices, shippingAddressFromForm } from "./checkoutModel.js";
+import { paymentMethods } from "../order/orderHelpers.js";
 import CheckoutAddressFields from "./CheckoutAddressFields";
 import CheckoutOrderSummary from "./CheckoutOrderSummary";
 
@@ -12,6 +13,13 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
   const dialog = useRef(null);
   const titleId = useId();
   const [addressReady, setAddressReady] = useState(false);
+  const [step, setStep] = useState(1);
+  function nextStep(form) {
+    // Chỉ sang bước sau khi các ô của bước hiện tại hợp lệ.
+    const invalid = [...(form.querySelector(`[data-step="${step}"]`)?.querySelectorAll("input, select, textarea") ?? [])].find((field) => !field.checkValidity());
+    if (invalid) invalid.reportValidity();
+    else setStep(step + 1);
+  }
   
   const checkout = useCheckout(buyerId, cart, onSuccess);
   
@@ -49,6 +57,8 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
   // --- HÀM XỬ LÝ ---
   async function confirm(event) {
     event.preventDefault();
+    // Giữ lại form: currentTarget bị xóa sau khi hàm này tạm dừng.
+    const form = event.currentTarget;
     if (checkout.sending || checkout.intent || checkout.pendingRecovery || !cart.ready || !addressReady || loading || issues.length) return;
     
     try {
@@ -63,7 +73,7 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
         return { ...line, ...checked.snapshot, quantity: line.quantity, revision: line.revision };
       });
       
-      await checkout.send(makeCheckoutIntent(buyerId, snapshot, shippingAddress));
+      await checkout.send(makeCheckoutIntent(buyerId, snapshot, shippingAddress, new FormData(form).get("paymentMethod")));
     } catch (error) {
       toast.error(error.message);
     }
@@ -78,11 +88,11 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
 
   if (checkout.recoveryError) {
     content = (
-      <div role="alert" className="grid gap-3 text-sm text-red-700">
+      <div role="alert" className="grid gap-3 text-sm text-destructive">
         <p>{checkout.recoveryError}</p>
         <Button variant="outline" 
           type="button" 
-          className="min-h-11 rounded-lg border border-red-200 px-3" 
+          className="min-h-11 rounded-lg border border-destructive/30 px-3" 
           onClick={checkout.retryRecovery}
         >
           Đọc lại yêu cầu
@@ -95,7 +105,7 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
         <section 
           aria-live="polite" 
           className={`grid gap-2 rounded-xl p-4 ${
-            checkout.verified?.status === "COMPLETED" ? "bg-green-50 text-green-900" : "bg-accent text-accent-foreground"
+            checkout.verified?.status === "COMPLETED" ? "bg-success-soft text-success" : "bg-accent text-accent-foreground"
           }`}
         >
           <h3 className="font-bold">
@@ -109,7 +119,7 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
           </h3>
           
           {checkout.verified?.status === "COMPLETED" && (
-            <p className="text-sm">Đơn hàng đã được xác nhận. Bạn thanh toán khi nhận hàng (COD).</p>
+            <p className="text-sm">{checkout.verified.paymentMethod === "COD" ? "Đơn hàng đã được xác nhận. Bạn thanh toán khi nhận hàng (COD)." : "Đơn hàng đã được thanh toán và xác nhận."}</p>
           )}
           {checkout.verified && ["FAILED", "EXPIRED"].includes(checkout.verified.status) && (
             <p className="text-sm">Giỏ hàng được giữ nguyên. Bạn có thể kiểm tra lại trước khi đặt đơn mới.</p>
@@ -129,11 +139,11 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
         <CheckoutOrderSummary lines={lines} orders={checkout.intent.orders} />
         
         <p className="text-sm">
-          Phương thức thanh toán: <strong>Thanh toán khi nhận hàng (COD)</strong>
+          Phương thức thanh toán: <strong>{paymentMethods[checkout.intent.input.paymentMethod]}</strong>
         </p>
 
         {checkout.error && (
-          <p role="alert" className="text-sm text-red-700">{checkout.error}</p>
+          <p role="alert" className="text-sm text-destructive">{checkout.error}</p>
         )}
 
         {/* Nút gửi lại yêu cầu (nếu chưa tạo được đơn) */}
@@ -170,7 +180,7 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
             onClick={() => { if (checkout.finish()) onClose(); }} 
             className="min-h-12 rounded-lg bg-primary px-4 text-sm font-bold text-white"
           >
-            {checkout.verified.status === "COMPLETED" ? "Hoàn tất" : "Quay lại giỏ hàng"}
+            {isPlaced(checkout.verified.status) ? "Hoàn tất" : "Quay lại giỏ hàng"}
           </Button>
         )}
       </>
@@ -184,29 +194,28 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
   } else {
     // TRẠNG THÁI MẶC ĐỊNH: HIỂN THỊ FORM ĐIỀN THÔNG TIN
     content = (
-      <form onSubmit={confirm} className="grid gap-5" aria-busy={checkout.sending}>
-        <CheckoutAddressFields buyerId={buyerId} onReady={setAddressReady} />
+      <form onSubmit={(event) => { if (step < 3) { event.preventDefault(); nextStep(event.currentTarget); } else confirm(event); }} className="grid gap-5" aria-busy={checkout.sending}>
+        <ol aria-label="Các bước đặt hàng" className="grid grid-cols-3 gap-2 text-xs font-semibold sm:text-sm">
+          {["Giao hàng", "Thanh toán", "Xác nhận"].map((label, index) => <li key={label} aria-current={step === index + 1 ? "step" : undefined} className={`border-t-4 pt-2 ${step > index ? "border-primary text-foreground" : "border-border text-muted-foreground"}`}>{index + 1}. {label}</li>)}
+        </ol>
+        <div data-step="1" hidden={step !== 1}><CheckoutAddressFields buyerId={buyerId} onReady={setAddressReady} /></div>
         {checkout.pendingRecovery && (
-          <div role="alert" className="grid gap-2 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+          <div role="alert" className="grid gap-2 rounded-lg bg-warning-soft p-4 text-sm text-warning">
             <p>Bạn có yêu cầu đặt hàng trước đó chưa được kiểm tra. Hãy kiểm tra kết quả trước khi xác nhận đơn mới để tránh trùng đơn.</p>
-            <Button variant="outline" type="button" onClick={checkout.resume} className="min-h-11 rounded-lg border border-amber-300 px-3 font-semibold">Kiểm tra yêu cầu trước đó</Button>
+            <Button variant="outline" type="button" onClick={checkout.resume} className="min-h-11 rounded-lg border border-warning/30 px-3 font-semibold">Kiểm tra yêu cầu trước đó</Button>
           </div>
         )}
-        
-        <CheckoutOrderSummary lines={lines} />
 
-        <fieldset className="grid gap-3 border-t border-border/60 pt-5">
+        <div hidden={step !== 3}><CheckoutOrderSummary lines={lines} /></div>
+
+        <fieldset hidden={step !== 2} className={step === 2 ? "grid gap-3" : "hidden"}>
           <legend className="mb-3 font-bold">Phương thức thanh toán</legend>
           
-          <label className="flex min-h-12 items-center gap-3 rounded-lg border border-primary/40 bg-accent px-4 text-sm font-semibold">
-            <input type="radio" name="paymentMethod" value="COD" defaultChecked className="size-4 accent-primary" />
-            Thanh toán khi nhận hàng (COD)
-          </label>
-          
-          <label className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-background px-4 text-sm text-muted-foreground">
-            <input type="radio" name="paymentMethod" value="VNPAY" disabled className="size-4 accent-primary" />
-            VNPay — Chưa hỗ trợ
-          </label>
+          {paymentChoices.map((value) => <label key={value} className="flex min-h-12 items-center gap-3 rounded-lg border px-4 text-sm font-semibold has-checked:border-primary/40 has-checked:bg-accent">
+            <input type="radio" name="paymentMethod" value={value} defaultChecked={value === "COD"} className="size-4 accent-primary" />
+            {paymentMethods[value]}
+          </label>)}
+          <p className="text-xs text-muted-foreground">VNPay chưa được hỗ trợ. Cổng giả lập chỉ để thử, không trừ tiền thật.</p>
         </fieldset>
 
         {loading && (
@@ -214,7 +223,7 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
         )}
 
         {issues.length > 0 && (
-          <div role="alert" className="text-sm text-red-700">
+          <div role="alert" className="text-sm text-destructive">
             <p>Một số mặt hàng không còn bán hoặc không đủ tồn kho. Vui lòng điều chỉnh giỏ.</p>
             <Button variant="outline" 
               type="button" 
@@ -227,16 +236,16 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
         )}
 
         {checkout.error && (
-          <p role="alert" className="text-sm text-red-700">{checkout.error}</p>
+          <p role="alert" className="text-sm text-destructive">{checkout.error}</p>
         )}
 
-        <Button variant="default" 
-          type="submit" 
-          disabled={checkout.sending || checkout.pendingRecovery || !addressReady || loading || issues.length > 0 || !cart.ready} 
-          className="min-h-12 rounded-lg bg-primary px-5 text-sm font-bold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Xác nhận đặt hàng
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          {step > 1 && <Button type="button" variant="outline" size="lg" disabled={checkout.sending} onClick={() => setStep(step - 1)}>Quay lại</Button>}
+          {step < 3 && <Button type="button" size="lg" disabled={step === 1 && !addressReady} onClick={(event) => nextStep(event.currentTarget.form)}>Tiếp tục</Button>}
+          <Button type="submit" size="lg" hidden={step !== 3} className={step === 3 ? "" : "hidden"} disabled={step !== 3 || checkout.sending || checkout.pendingRecovery || !addressReady || loading || issues.length > 0 || !cart.ready}>
+            Xác nhận đặt hàng
+          </Button>
+        </div>
       </form>
     );
   }
@@ -248,11 +257,11 @@ export default function CheckoutDialog({ buyerId, cart, onClose, onSuccess }) {
       aria-labelledby={titleId} 
       onCancel={(event) => { event.preventDefault(); close(); }} 
       onClick={(event) => { if (event.target === event.currentTarget) close(); }}
-      className="m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-3xl overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-night/50"
+      className="m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-3xl overflow-y-auto rounded-xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-secondary/50"
     >
       {/* HEADER CỦA DIALOG */}
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border/60 bg-card px-5 py-3 sm:px-7">
-        <h2 id={titleId} className="text-xl font-bold">Thanh toán COD</h2>
+        <h2 id={titleId} className="text-xl font-bold">Đặt hàng</h2>
         <Button variant="outline" 
           type="button" 
           onClick={close} 

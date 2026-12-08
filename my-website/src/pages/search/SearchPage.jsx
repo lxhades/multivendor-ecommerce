@@ -13,7 +13,7 @@ const searchPageStyles = {
   description: "mx-auto max-w-7xl px-4 py-10 text-sm text-muted-foreground",
   section: "mx-auto grid max-w-7xl justify-items-start gap-3 px-4 py-10",
   heading: "text-2xl font-bold",
-  errorDescription: "text-sm text-red-700",
+  errorDescription: "text-sm text-destructive",
   button: "min-h-11 rounded-lg border px-4 text-sm",
   link: "inline-flex min-h-11 items-center rounded-lg border border-primary/25 bg-card px-4 text-sm font-semibold text-primary",
   page: "mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:px-8",

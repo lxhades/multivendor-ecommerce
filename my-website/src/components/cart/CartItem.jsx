@@ -70,14 +70,16 @@ export default function CartItem({ item, status, cart, onChecked }) {
   // --- GIAO DIỆN ---
   return (
     <>
-      <article className="relative flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5 lg:flex-row lg:items-center lg:gap-6 lg:p-4">
+      <article className="relative flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:gap-6">
         
         {/* NÚT XÓA (Góc trên bên phải) */}
         <Button
           type="button"
+          variant="ghost"
+          size="sm"
           disabled={pending}
           onClick={() => setIsDeleteDialogOpen(true)}
-          className="absolute right-3 top-3 z-10 min-h-8 rounded-lg px-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+          className="absolute right-2 top-2 z-10 text-xs text-destructive hover:bg-destructive-soft hover:text-destructive"
         >
           Xóa
         </Button>
@@ -102,7 +104,7 @@ export default function CartItem({ item, status, cart, onChecked }) {
         </Link>
 
         {/* KHỐI 2: THÔNG TIN & TỒN KHO */}
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 pr-14 lg:pr-0">
           <Link 
             to={productPath(item)} 
             className="w-fit rounded text-sm font-bold break-words text-foreground hover:text-primary"
@@ -114,7 +116,7 @@ export default function CartItem({ item, status, cart, onChecked }) {
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-semibold text-primary">{money.format(display.unitPrice)}</p>
             {display.unitPrice !== item.unitPrice && (
-              <span className="text-xs text-amber-800">(Giá đã thay đổi)</span>
+              <span className="text-xs text-warning">(Giá đã thay đổi)</span>
             )}
           </div>
 
@@ -122,9 +124,9 @@ export default function CartItem({ item, status, cart, onChecked }) {
             {!status ? (
               <p role="status" className="text-xs text-muted-foreground">Đang kiểm tra tồn kho…</p>
             ) : status.error ? (
-              <p role="alert" className="text-xs text-red-700">{status.error}</p>
+              <p role="alert" className="text-xs text-destructive">{status.error}</p>
             ) : (
-              <p className={`text-xs ${available < item.quantity ? "text-red-700" : "text-muted-foreground"}`}>
+              <p className={`text-xs ${available < item.quantity ? "text-destructive" : "text-muted-foreground"}`}>
                 {available === 0 ? "Tạm hết hàng." : `Còn ${available.toLocaleString("vi-VN")} sản phẩm.`}
                 {available > 0 && available < item.quantity ? " (Vượt tồn kho)" : ""}
               </p>
@@ -136,7 +138,7 @@ export default function CartItem({ item, status, cart, onChecked }) {
         <form 
           onSubmit={update} 
           aria-busy={pending} 
-          className="flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-3 lg:w-auto lg:border-l lg:border-t-0 lg:pt-0 lg:pl-6"
+          className="flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-3 lg:w-auto lg:border-l lg:border-t-0 lg:pt-8 lg:pl-6"
         >
           <div className="flex items-end gap-2">
             <label className="grid gap-1 text-xs text-muted-foreground">
@@ -155,8 +157,9 @@ export default function CartItem({ item, status, cart, onChecked }) {
             </label>
             <Button
               type="submit"
+              variant="outline"
               disabled={pending || !status?.snapshot || available === 0}
-              className="min-h-10 rounded-lg border border-input px-3 text-xs font-semibold hover:border-primary/60 disabled:opacity-50"
+              className="text-xs"
             >
               {pending ? "Đang lưu…" : "Cập nhật"}
             </Button>

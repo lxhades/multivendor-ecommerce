@@ -13,7 +13,7 @@ export default function ReviewMediaFields({ files, pending, onSelect, onRemove }
     {files.length > 0 && <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{files.map((entry) => <li key={entry.id} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card">
       <MediaPreview file={entry.file} />
       <div className="grid gap-1 p-2"><p className="truncate text-xs text-foreground" title={entry.file.name}>{entry.file.name}</p><p className="text-xs text-muted-foreground">{(entry.file.size / (1024 * 1024)).toFixed(2)} MB</p>
-        <Button variant="outline" type="button" disabled={pending} onClick={() => onRemove(entry.id)} aria-label={`Bỏ tệp ${entry.file.name}`} className="min-h-11 text-sm font-semibold text-red-700 disabled:opacity-50">Bỏ tệp</Button>
+        <Button variant="outline" type="button" disabled={pending} onClick={() => onRemove(entry.id)} aria-label={`Bỏ tệp ${entry.file.name}`} className="min-h-11 text-sm font-semibold text-destructive disabled:opacity-50">Bỏ tệp</Button>
       </div>
     </li>)}</ul>}
   </section>;

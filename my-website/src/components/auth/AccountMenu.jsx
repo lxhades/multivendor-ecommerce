@@ -10,7 +10,7 @@ const accountStyles = {
   trigger:"gap-2 rounded-xl px-2 sm:px-3",
   avatar:"size-7",
   avatarFallback:"bg-accent text-xs font-bold text-accent-foreground",
-  email:"hidden max-w-32 truncate text-xs sm:block",
+  email:"hidden max-w-32 truncate text-xs md:block",
   content:"w-64 rounded-2xl p-2",
   label:"grid gap-1 px-2 py-3",
   labelEmail:"break-all text-xs font-normal text-muted-foreground",

@@ -1,3 +1,41 @@
+> Cập nhật mới nhất: các trang còn lại đã nhận bảng dạng thẻ (class stack-table + data-label) và StatusBadge. Còn lại: dialog quản lý, thống kê, doanh thu, dùng StateBlock cho mọi trang.
+
+# ShopHub Halloween (07/12/2026) — hướng hiện hành
+
+Thay phong cách "phố chợ" xanh bên dưới; cấu trúc component và danh sách việc còn lại vẫn đúng.
+
+- Màu ở src/index.css: secondary #24113D (khung, sidebar), primary #542A78 (hành động), marigold #FF8C24 (CTA, đánh dấu; chữ trên cam là tím đậm).
+- Tên hiển thị: ShopHub. Khóa lưu trữ market-lane-* giữ nguyên.
+- Chỉ hiển thị dữ liệu có thật: không flash sale, giảm giá, sao, follower giả.
+
+---
+
+# Design system Market Lane (redesign 12/2026)
+
+Thay thế chủ đề Halloween. Các mục bên dưới về Halloween chỉ còn là lịch sử.
+
+## Token (src/index.css)
+
+- Màu: `primary` xanh thông (hành động), `secondary` xanh đậm (nền nhấn), `marigold` vàng (chỉ để đánh dấu), `destructive`/`success`/`warning`/`info` kèm bản `-soft`.
+- Không viết cứng `slate-*`, `red-*`... trong component. App chỉ có theme sáng.
+- Font Be Vietnam Pro; `display-type` cho tiêu đề lớn; `awning` là chi tiết nhận diện (logo, hero, thẻ cửa hàng).
+
+## Component dùng chung
+
+- `common/StateBlock.jsx`: EmptyState, ErrorState, CardGridSkeleton.
+- `common/Pagination.jsx`, `common/Brand.jsx`, `common/WorkspaceHeader.jsx`, `common/WorkspaceNav.jsx` (seller và admin).
+- Badge có thêm variant success, warning, info, danger, neutral.
+
+## Còn lại (mới nhận token mới, chưa dựng lại bố cục)
+
+- Khách: đơn hàng, hồ sơ, trang một cửa hàng, quên mật khẩu, xác thực email.
+- Seller: cửa hàng, sản phẩm, đơn hàng, thống kê và các dialog.
+- Admin: người dùng, cửa hàng, danh mục, duyệt sản phẩm, đơn hàng, doanh thu và các dialog.
+- Nên chuyển các khối loading/error/empty và phân trang của những trang này sang component dùng chung.
+- Cần kiểm tra bảng có dữ liệu thật (chạy backend), luồng checkout và upload.
+
+---
+
 # UI Buyer / Seller — shadcn, GSAP, Lenis
 
 Cập nhật 14/11/2026. Chuẩn bị nền tảng cho việc thay UI từng trang, giữ API và nghiệp vụ hiện có. Chưa coi cài thư viện là hoàn tất redesign.

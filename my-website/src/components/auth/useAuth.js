@@ -54,6 +54,19 @@ export function useAuth() {
     return () => controller.abort();
   }, [session, verification]);
 
+  // Đổi token ngay để lấy vai trò mới sau khi tài khoản được nâng quyền.
+  async function reloadAccount() {
+    const active = getSession();
+    if (!active) return;
+    const refreshed = await refreshSessionTokens(refreshToken, active);
+    if (!refreshed || getSession() !== refreshed) return;
+    const profile = await getCurrentUser().catch(() => null);
+    if (getSession() !== refreshed) return;
+    setSession(refreshed);
+    // Không đọc được hồ sơ thì để effect phía trên xác minh lại phiên.
+    setVerification(profile ? { session: refreshed, user: validateProfile(profile, refreshed) } : null);
+  }
+
   async function refreshForNavigation() {
     const active = getSession();
     if (!active || active !== session || !current?.user || logoutLock.current || !shouldRefreshAccessToken(active)) return;
@@ -110,7 +123,8 @@ export function useAuth() {
 
   return {
     user: current?.user ?? null, checking: Boolean(session && !current),
-    sessionError: current?.error, signingOut, signIn, signOut, refreshForNavigation,
+    sessionError: current?.error, signingOut, signIn, signOut, refreshForNavigation, reloadAccount,
     retry: () => setVerification(null),
+    updateUser: (profile) => setVerification((state) => state?.user ? { ...state, user: { ...state.user, ...profile } } : state),
   };
 }

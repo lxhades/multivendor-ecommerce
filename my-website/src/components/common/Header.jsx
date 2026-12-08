@@ -1,34 +1,29 @@
-import { Ghost, ShoppingBag, Store, ArrowUpRight } from "lucide-react";
+import { Ghost, ShoppingBag, Store } from "lucide-react";
+import CategoryNav from "./CategoryNav.jsx";
+import MobileNav from "./MobileNav.jsx";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import HeaderSearch from "../search/HeaderSearch.jsx";
 import AccountMenu from "../auth/AccountMenu";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import Brand from "./Brand.jsx";
+import { cn } from "@/lib/utils";
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 const headerStyles = {
   skip: "sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-card focus:p-4 focus:text-foreground",
-  ribbon: "bg-night text-white",
-  ribbonInner: "mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 text-xs sm:px-6 lg:px-8",
-  season: "flex items-center gap-2 text-white/85",
-  ribbonLink: "flex items-center gap-1.5 text-white/70 transition hover:text-white",
-  header: "sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xl",
-  inner: "mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-8 lg:px-8",
-  brand: "flex w-fit items-center gap-2.5 rounded-lg",
-  mark: "grid size-11 shrink-0 place-items-center rounded-2xl bg-pumpkin text-night -rotate-6",
-  brandName: "block text-xl font-extrabold tracking-tight sm:text-2xl",
-  brandDot: "text-primary",
-  tagline: "mt-0.5 hidden text-[11px] text-muted-foreground sm:block",
+  header: "sticky top-0 z-40 border-b bg-card",
+  inner: "mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-8 lg:px-8",
   search: "order-3 col-span-2 min-w-0 lg:order-none lg:col-span-1",
-  actions: "flex items-center justify-end gap-2",
-  shopButton: "hidden lg:inline-flex",
-  cartButton: "gap-2 rounded-xl",
+  actions: "flex items-center justify-end gap-1 sm:gap-2",
+  nav: "mx-auto hidden max-w-7xl gap-6 px-8 lg:flex",
+  navLink: "flex min-h-10 items-center border-b-2 text-sm font-semibold transition-colors",
 };
+const sections = [["/", "Trang chủ"], ["/search", "Sản phẩm"], ["/shops", "Cửa hàng"], ["/orders", "Đơn hàng của tôi"]];
 
 export default function Header({ auth, cart }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
-  
+
   const keyword = searchParams.get("q") ?? "";
 
   function handleSearch(event) {
@@ -52,17 +47,30 @@ export default function Header({ auth, cart }) {
 
   return <>
     <a href="#main-content" className={headerStyles.skip}>Đến nội dung chính</a>
-    <div className={headerStyles.ribbon}><div className={headerStyles.ribbonInner}><span className={headerStyles.season}><Ghost aria-hidden="true" className="size-3.5" /> Halloween tại Market Lane</span><Link to="/shops" className={headerStyles.ribbonLink}>Ghé thăm các cửa hàng <ArrowUpRight aria-hidden="true" className="size-3.5" /></Link></div></div>
+    <div className="bg-secondary text-secondary-foreground"><p className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-1.5 text-xs"><Ghost aria-hidden="true" className="size-3.5 text-marigold" />ShopHub phiên bản Halloween</p></div>
     <header className={headerStyles.header}>
       <div className={headerStyles.inner}>
-        <Link to="/" aria-label="Market Lane — Trang chủ" className={headerStyles.brand}><span className={headerStyles.mark}><ShoppingBag aria-hidden="true" className="size-6" /></span><span><span className={headerStyles.brandName}>Market Lane<span className={headerStyles.brandDot}>.</span></span><span className={headerStyles.tagline}>Một góc chợ, nhiều điều hay.</span></span></Link>
+        <Brand />
         <div className={headerStyles.search}><HeaderSearch key={`${pathname}:${keyword}`} initialKeyword={keyword} onSearch={handleSearch} /></div>
         <div className={headerStyles.actions}>
-          <Button asChild variant="ghost" className={headerStyles.shopButton}><Link to="/shops"><Store data-icon="inline-start" aria-hidden="true" />Cửa hàng</Link></Button>
-          <Button asChild variant="outline" className={headerStyles.cartButton}><Link to="/cart" aria-label={`Giỏ hàng${cart.ready ? `, ${cart.totalQuantity} sản phẩm` : ""}`}><ShoppingBag data-icon="inline-start" aria-hidden="true" /><span className="hidden sm:inline">Giỏ hàng</span>{cart.ready && <Badge variant="secondary" className="min-w-5 justify-center">{cart.totalQuantity > 99 ? "99+" : cart.totalQuantity}</Badge>}</Link></Button>
+          {auth.user?.role !== "ADMIN" && <Button asChild variant="ghost" className="relative px-3">
+            <Link to="/cart" aria-label={`Giỏ hàng${cart.ready ? `, ${cart.totalQuantity} sản phẩm` : ""}`}>
+              <ShoppingBag aria-hidden="true" className="size-5" /><span className="hidden xl:inline">Giỏ hàng</span>
+              {cart.ready && cart.totalQuantity > 0 && <span className="absolute -top-0.5 left-6 grid min-w-5 place-items-center rounded-full bg-marigold px-1 text-[11px] leading-5 font-bold text-marigold-foreground">{cart.totalQuantity > 99 ? "99+" : cart.totalQuantity}</span>}
+            </Link>
+          </Button>}
+          {auth.user?.role === "SELLER" && <Button asChild variant="ghost" className="hidden md:inline-flex"><Link to="/seller"><Store aria-hidden="true" />Kênh người bán</Link></Button>}
+          {auth.user?.role === "BUYER" && <Button asChild variant="ghost" className="hidden lg:inline-flex"><Link to="/become-seller"><Store aria-hidden="true" />Đăng ký bán hàng</Link></Button>}
           <AccountMenu auth={auth} />
         </div>
       </div>
+      <div className={headerStyles.nav}>
+        <nav aria-label="Điều hướng chính" className="flex shrink-0 gap-6">
+          {sections.map(([to, text]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => cn(headerStyles.navLink, isActive ? "border-marigold text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>{text}</NavLink>)}
+        </nav>
+        <CategoryNav />
+      </div>
     </header>
+    <MobileNav cart={cart} />
   </>;
 }

@@ -1,4 +1,6 @@
-export const adminShopStatuses = { ACTIVE: "Hoạt động", SUSPENDED: "Tạm ngưng", CLOSED: "Đã đóng", BANNED: "Bị cấm" };
+export const adminShopStatuses = { PENDING: "Chờ duyệt", REJECTED: "Bị từ chối", ACTIVE: "Hoạt động", SUSPENDED: "Tạm ngưng", CLOSED: "Đã đóng", BANNED: "Bị cấm" };
+/** Trạng thái admin được đặt trực tiếp; PENDING/REJECTED chỉ đi qua duyệt/từ chối. */
+export const adminSelectableStatuses = Object.fromEntries(Object.entries(adminShopStatuses).filter(([status]) => status !== "PENDING" && status !== "REJECTED"));
 export function validateAdminShop(shop, id = shop?.id) {
   if (!shop?.id || shop.id !== id || !shop.sellerId || typeof shop.name !== "string" || !Object.hasOwn(adminShopStatuses, shop.status) || !Number.isSafeInteger(shop.productCount) || shop.productCount < 0 || !Number.isSafeInteger(shop.ratingCount) || shop.ratingCount < 0) throw new Error("Thông tin cửa hàng không hợp lệ.");
   return shop;

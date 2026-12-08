@@ -49,3 +49,13 @@ export async function increaseStock(input, options) {
   const { data } = await axiosClient.patch("/api/inventories/admin/increase-stock", input, options);
   return data.data;
 }
+
+export async function increaseSellerStock(variantId, input, options) {
+  const { data } = await axiosClient.patch(`/api/inventories/seller/variants/${encodeURIComponent(variantId)}/stock/increase`, input, options);
+  return data.data;
+}
+
+export async function getSellerStockMovements(params, options) {
+  const { data } = await axiosClient.get("/api/inventories/seller/movements", { ...options, params });
+  return data.data;
+}

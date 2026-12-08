@@ -1,22 +1,41 @@
-import { Package, ArrowUpRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
+import { Package, Store } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import StatusBadge from "../common/StatusBadge.jsx";
+import { productPath } from "../common/catalogPaths.js";
 import { money } from "../product/productHelpers.js";
 import { orderDate, orderStatuses, paymentStatuses } from "./orderHelpers.js";
-const orderCardStyles = {
-  card:"group grid w-full gap-5 rounded-2xl border border-border bg-card p-5 text-left transition-colors hover:border-primary/50 sm:p-6",
-  header:"flex w-full flex-wrap items-start justify-between gap-3",
-  identity:"flex min-w-0 items-start gap-3",
-  icon:"grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary",
-  id:"break-all text-sm font-bold",
-  date:"mt-1.5 text-xs text-muted-foreground",
-  lines:"grid gap-2 rounded-xl bg-background p-4 text-sm",
-  line:"break-words leading-6",
-  note:"text-xs text-muted-foreground",
-  footer:"flex w-full flex-wrap items-center justify-between gap-3 border-t border-border pt-4",
-  total:"text-right",
-  amount:"text-lg font-extrabold",
-  detail:"mt-1 flex items-center justify-end gap-1 text-xs font-semibold text-primary",
-};
-export default function OrderCard({order,onOpen}) {
-  return <li><button type="button" onClick={() => onOpen(order.id)} className={orderCardStyles.card}><div className={orderCardStyles.header}><div className={orderCardStyles.identity}><span className={orderCardStyles.icon}><Package className="size-5" aria-hidden="true" /></span><div className="min-w-0"><h2 className={orderCardStyles.id}>Đơn hàng #{order.id}</h2><p className={orderCardStyles.date}>Đặt lúc {orderDate(order.createdAt)}</p></div></div><Badge variant={order.orderStatus === "CANCELLED" ? "destructive" : order.orderStatus === "DELIVERED" ? "secondary" : "outline"}>{orderStatuses[order.orderStatus] ?? order.orderStatus}</Badge></div><div className={orderCardStyles.lines}>{order.items.slice(0,2).map((item,index) => <p key={item.id ?? index} className={orderCardStyles.line}>{item.productName || "Sản phẩm"}{item.variantName ? ` · ${item.variantName}` : ""} × {item.quantity}</p>)}{order.items.length > 2 && <p className={orderCardStyles.note}>Và {order.items.length - 2} mặt hàng khác</p>}</div><div className={orderCardStyles.footer}><p className={orderCardStyles.note}>{order.paymentMethod === "COD" ? "Thanh toán khi nhận hàng" : order.paymentMethod} · {paymentStatuses[order.paymentStatus] ?? order.paymentStatus}</p><div className={orderCardStyles.total}><p className={orderCardStyles.amount}>{money.format(order.totalAmount)}</p><span className={orderCardStyles.detail}>Xem chi tiết <ArrowUpRight className="size-3.5" aria-hidden="true" /></span></div></div></button></li>;
+
+export default function OrderCard({ order, shopName, onOpen }) {
+  const first = order.items.find((item) => item.productId);
+  const delivered = order.orderStatus === "DELIVERED";
+  return <li className="overflow-hidden rounded-xl border bg-card">
+    <div className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+      <h2 className="flex min-w-0 items-center gap-2 text-sm font-bold"><Store aria-hidden="true" className="size-4 shrink-0 text-primary" /><span className="truncate">{shopName || "Cửa hàng"}</span></h2>
+      {order.shopId && <Button asChild variant="outline" size="sm"><Link to={`/shops/${encodeURIComponent(order.shopId)}`}>Xem shop</Link></Button>}
+      <span className="ml-auto"><StatusBadge status={order.orderStatus}>{orderStatuses[order.orderStatus] ?? order.orderStatus}</StatusBadge></span>
+    </div>
+    <ul className="divide-y px-4">
+      {order.items.map((item, index) => <li key={item.id ?? index} className="flex gap-3 py-3">
+        <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><Package aria-hidden="true" className="size-6" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium break-words">{item.productName || "Sản phẩm"}</p>
+          {item.variantName && <p className="text-xs break-words text-muted-foreground">Phân loại: {item.variantName}</p>}
+          <p className="text-sm">x{item.quantity}</p>
+        </div>
+        <p className="shrink-0 self-center text-sm tabular-nums">{money.format(item.unitPrice)}</p>
+      </li>)}
+    </ul>
+    <div className="grid gap-3 border-t bg-muted/40 px-4 py-3">
+      <p className="flex items-baseline justify-end gap-2 text-sm">Thành tiền:<strong className="text-xl text-primary tabular-nums">{money.format(order.totalAmount)}</strong></p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0 text-xs break-all text-muted-foreground">Mã đơn {order.id}<br />Đặt lúc {orderDate(order.createdAt)} · {paymentStatuses[order.paymentStatus] ?? order.paymentStatus}</p>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {delivered && <Button type="button" onClick={() => onOpen(order.id)}>Đánh giá</Button>}
+          <Button type="button" variant="outline" onClick={() => onOpen(order.id)}>Xem chi tiết</Button>
+          {first && (delivered || order.orderStatus === "CANCELLED") && <Button asChild variant="outline"><Link to={productPath(first)}>Mua lại</Link></Button>}
+        </div>
+      </div>
+    </div>
+  </li>;
 }

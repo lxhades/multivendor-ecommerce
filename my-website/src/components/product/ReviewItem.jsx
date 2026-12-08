@@ -13,7 +13,7 @@ export default function ReviewItem({ review }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="grid min-w-0 gap-1"><h3 className="text-sm font-semibold break-words text-foreground">{name}</h3>
           <span aria-label={`${review.rating} trên 5 sao`} className="w-fit text-base tracking-wider text-primary">
-            <span aria-hidden="true">{"★".repeat(review.rating)}<span className="text-slate-200">{"★".repeat(5 - review.rating)}</span></span>
+            <span aria-hidden="true">{"★".repeat(review.rating)}<span className="text-muted-foreground">{"★".repeat(5 - review.rating)}</span></span>
           </span>
         </div>
         {createdAt && <time dateTime={createdAt} className="text-xs text-muted-foreground">{reviewDate.format(new Date(createdAt))}</time>}

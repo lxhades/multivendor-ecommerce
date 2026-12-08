@@ -24,8 +24,8 @@ const sellerProductsPageStyles = {
   description2: "rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground",
   container3: "grid justify-items-start gap-3 rounded-xl border border-primary/25 bg-accent p-5 text-sm",
   link: "inline-flex min-h-11 items-center font-semibold text-primary underline",
-  errorContainer: "grid justify-items-start gap-3 rounded-xl border border-red-200 bg-card p-5 text-sm text-red-700",
-  button3: "min-h-11 rounded-lg border border-red-200 px-4",
+  errorContainer: "grid justify-items-start gap-3 rounded-xl border border-destructive/30 bg-card p-5 text-sm text-destructive",
+  button3: "min-h-11 rounded-lg border border-destructive/30 px-4",
   description3: "text-sm text-muted-foreground",
   description4: "rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground",
 };

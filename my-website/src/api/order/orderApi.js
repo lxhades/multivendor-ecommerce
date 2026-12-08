@@ -19,3 +19,8 @@ export async function cancelBuyerOrder(id, options) {
   const { data } = await axiosClient.post(`/api/orders/${encodeURIComponent(id)}/cancel`, undefined, options);
   return data.data;
 }
+
+export async function getBestSellers(options) {
+  const { data } = await axiosClient.get("/api/orders/best-sellers", options);
+  return data.data;
+}

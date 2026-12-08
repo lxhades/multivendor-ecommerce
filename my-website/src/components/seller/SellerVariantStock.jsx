@@ -4,8 +4,8 @@ import { toast } from "../common/toast.js";
 
 export default function SellerVariantStock({ stock, loading, error, editing, disabled, pending, onStart, onCancel, onConfirm }) {
   if (loading) return <p role="status" className="mt-4 text-xs text-muted-foreground">Đang tải tồn kho…</p>;
-  if (error) return <p role="alert" className="mt-4 text-xs text-red-700">Chưa tải được tồn kho. Hãy bấm Tải lại tồn kho phía trên danh sách biến thể.</p>;
-  if (!stock) return <p className="mt-4 text-xs text-amber-800">Biến thể chưa có bản ghi tồn kho. Cần khởi tạo kho trước khi điều chỉnh.</p>;
+  if (error) return <p role="alert" className="mt-4 text-xs text-destructive">Chưa tải được tồn kho. Hãy bấm Tải lại tồn kho phía trên danh sách biến thể.</p>;
+  if (!stock) return <p className="mt-4 text-xs text-warning">Biến thể chưa có bản ghi tồn kho. Cần khởi tạo kho trước khi điều chỉnh.</p>;
   function submit(event) {
     event.preventDefault();
     if (pending) return;
@@ -20,8 +20,8 @@ export default function SellerVariantStock({ stock, loading, error, editing, dis
   return <div className="mt-4 grid gap-3 rounded-xl bg-background p-3">
     <dl className="grid grid-cols-3 gap-3 text-xs sm:text-sm">
       <div><dt className="text-muted-foreground">Tồn thực tế</dt><dd className="mt-1 font-bold">{stock.onHandQuantity.toLocaleString("vi-VN")}</dd></div>
-      <div><dt className="text-muted-foreground">Đang giữ chỗ</dt><dd className="mt-1 font-bold text-amber-700">{stock.reservedQuantity.toLocaleString("vi-VN")}</dd></div>
-      <div><dt className="text-muted-foreground">Có thể bán</dt><dd className="mt-1 font-bold text-green-700">{stock.availableQuantity.toLocaleString("vi-VN")}</dd></div>
+      <div><dt className="text-muted-foreground">Đang giữ chỗ</dt><dd className="mt-1 font-bold text-warning">{stock.reservedQuantity.toLocaleString("vi-VN")}</dd></div>
+      <div><dt className="text-muted-foreground">Có thể bán</dt><dd className="mt-1 font-bold text-success">{stock.availableQuantity.toLocaleString("vi-VN")}</dd></div>
     </dl>
     {editing ? <form key={`${stock.id}:${stock.updatedAt}`} onSubmit={submit} className="grid gap-3 border-t border-border pt-3">
       <fieldset disabled={pending} className="grid gap-3">

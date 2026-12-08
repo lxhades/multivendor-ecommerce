@@ -35,3 +35,16 @@ export async function logout(refreshToken, options) {
 export async function registerSeller(options) {
   await axiosClient.post("/auth/me/register-seller", undefined, options);
 }
+
+export async function verifyEmail(input, options) {
+  await axiosClient.post("/auth/verify-email", input, { ...options, skipAuth: true });
+}
+
+export async function resendVerification(email, options) {
+  await axiosClient.post("/auth/resend-verification", { email }, { ...options, skipAuth: true });
+}
+
+export async function updateProfile(input, options) {
+  const { data } = await axiosClient.put("/auth/me", input, options);
+  return data.data;
+}

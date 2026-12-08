@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getShop } from "../../api/shop/shopApi.js";
 import { authErrorMessage } from "../../components/auth/authHelpers.js";
+import ChatButton from "../../components/chat/ChatButton.jsx";
 import ShopHeader from "../../components/shop/ShopHeader.jsx";
 import ShopProducts from "../../components/shop/ShopProducts.jsx";
 
@@ -22,9 +23,9 @@ const STYLES = {
   loading: "rounded-xl border border-border bg-card p-8 text-sm text-muted-foreground",
   
   // Trạng thái Lỗi
-  errorBox: "grid justify-items-start gap-3 rounded-xl border border-red-200 bg-card p-6 text-sm text-red-700",
+  errorBox: "grid justify-items-start gap-3 rounded-xl border border-destructive/30 bg-card p-6 text-sm text-destructive",
   errorTitle: "text-2xl font-extrabold tracking-tight",
-  retryButton: "min-h-11 rounded-lg border border-red-200 px-4 font-semibold hover:bg-red-50 transition-colors",
+  retryButton: "min-h-11 rounded-lg border border-destructive/30 px-4 font-semibold hover:bg-destructive-soft transition-colors",
 };
 
 // ==========================================
@@ -94,7 +95,7 @@ function ShopContent({ shopId }) {
     content = (
       <>
         <ShopHeader shop={result.shop} />
-        <Link to={`/search?${new URLSearchParams({ shopId })}`} className={STYLES.link}>Tìm kiếm sản phẩm trong shop</Link>
+        <div className="flex flex-wrap gap-2"><ChatButton shop={result.shop} /><Link to={`/search?${new URLSearchParams({ shopId })}`} className={STYLES.link}>Tìm kiếm sản phẩm trong shop</Link></div>
         <ShopProducts shopId={shopId} />
       </>
     );

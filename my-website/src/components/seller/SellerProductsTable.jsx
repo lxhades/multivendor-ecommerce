@@ -10,15 +10,15 @@ const COLUMNS = ["Ảnh", "ID / Tên sản phẩm", "Giá từ", "Đã bán", "B
 const getBadgeStyle = (type, status) => {
   // Trạng thái bán (Product)
   if (type === "product") {
-    if (status === "ACTIVE") return "bg-green-50 text-green-700 border-green-200";
-    if (status === "OUT_OF_STOCK") return "bg-red-50 text-red-700 border-red-200";
+    if (status === "ACTIVE") return "bg-success-soft text-success border-success/30";
+    if (status === "OUT_OF_STOCK") return "bg-destructive-soft text-destructive border-destructive/30";
     return "bg-muted text-muted-foreground border-border";
   }
   // Trạng thái duyệt (Approval)
   if (type === "approval") {
     if (status === "APPROVED") return "bg-violet/10 text-violet border-violet/20";
-    if (status === "PENDING") return "bg-amber-50 text-amber-700 border-amber-200";
-    if (status === "REJECTED") return "bg-red-50 text-red-700 border-red-200";
+    if (status === "PENDING") return "bg-warning-soft text-warning border-warning/30";
+    if (status === "REJECTED") return "bg-destructive-soft text-destructive border-destructive/30";
     return "bg-muted text-muted-foreground border-border";
   }
   return "bg-background text-foreground border-border";
@@ -26,8 +26,8 @@ const getBadgeStyle = (type, status) => {
 
 export default function SellerProductsTable({ products, onOpen }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-input bg-card shadow-sm">
-      <table className="w-full min-w-[880px] text-left text-sm">
+    <div className="overflow-x-auto rounded-xl border border-input bg-card">
+      <table className="stack-table w-full sm:min-w-[880px] text-left text-sm">
         <caption className="sr-only">
           Sản phẩm của cửa hàng và thao tác xem chi tiết
         </caption>
@@ -52,12 +52,12 @@ export default function SellerProductsTable({ products, onOpen }) {
             return (
               <tr key={product.id} className="align-top hover:bg-background/80 transition-colors">
                 {/* 1. Cột Ảnh */}
-                <td className="px-4 py-4">
+                <td data-label={COLUMNS[0]} className="px-4 py-4">
                   <ProductImage key={product.mediaJson ?? product.id} product={product} />
                 </td>
 
                 {/* 2. Cột Tên & ID */}
-                <td className="max-w-80 px-4 py-4">
+                <td data-label={COLUMNS[1]} className="max-w-80 px-4 py-4">
                   <p className="break-words font-semibold text-foreground line-clamp-2">
                     {product.name}
                   </p>
@@ -70,22 +70,22 @@ export default function SellerProductsTable({ products, onOpen }) {
                 </td>
 
                 {/* 3. Cột Giá */}
-                <td className="whitespace-nowrap px-4 py-4 font-semibold text-primary">
+                <td data-label={COLUMNS[2]} className="whitespace-nowrap px-4 py-4 font-semibold text-primary">
                   {typeof product.minPrice === "number" ? money.format(product.minPrice) : "Chưa có giá"}
                 </td>
 
                 {/* 4. Cột Đã bán */}
-                <td className="whitespace-nowrap px-4 py-4 font-medium text-foreground">
+                <td data-label={COLUMNS[3]} className="whitespace-nowrap px-4 py-4 font-medium text-foreground">
                   {(product.soldCount ?? 0).toLocaleString("vi-VN")}
                 </td>
 
                 {/* 5. Cột Biến thể */}
-                <td className="whitespace-nowrap px-4 py-4 font-medium text-foreground">
+                <td data-label={COLUMNS[4]} className="whitespace-nowrap px-4 py-4 font-medium text-foreground">
                   {activeVariants}
                 </td>
 
                 {/* 6. Cột Trạng thái (Thêm Badge màu) */}
-                <td className="px-4 py-4">
+                <td data-label={COLUMNS[5]} className="px-4 py-4">
                   <div className="flex flex-col items-start gap-1.5">
                     <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${getBadgeStyle("product", product.status)}`}>
                       {productStatuses[product.status] ?? product.status}
@@ -97,7 +97,7 @@ export default function SellerProductsTable({ products, onOpen }) {
                 </td>
 
                 {/* 7. Cột Thao tác */}
-                <td className="px-4 py-4">
+                <td data-label={COLUMNS[6]} className="px-4 py-4">
                   <Button variant="outline" 
                     type="button" 
                     onClick={() => onOpen(product.id)} 

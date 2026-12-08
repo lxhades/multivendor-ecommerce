@@ -111,7 +111,7 @@ export default function OrderReviewForm({ orderId, product, onBusyChange, onComp
       <p className="text-right text-xs text-muted-foreground">{comment.length}/2000 ký tự</p>
       <ReviewMediaFields files={files} pending={pending} onSelect={selectFiles} onRemove={removeFile} />
       {progress && <p role="status" className="break-words text-sm text-accent-foreground">{progress}</p>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-3"><Button variant="default" type="submit" className="min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-white disabled:opacity-50">{pending ? "Đang gửi đánh giá…" : "Gửi đánh giá"}</Button><Button variant="outline" type="button" onClick={onCancel} className="min-h-11 rounded-lg border border-input bg-card px-4 text-sm">Hủy</Button></div>
     </fieldset>
   </form>;

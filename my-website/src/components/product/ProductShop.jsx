@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getShop } from "../../api/shop/shopApi.js";
+import ChatButton from "../chat/ChatButton.jsx";
 import { isMediaUrl } from "./productHelpers.js";
 
 export default function ProductShop({ shopId }) {
@@ -18,7 +19,7 @@ export default function ProductShop({ shopId }) {
     return () => controller.abort();
   }, [shopId, attempt]);
 
-  return <section className="rounded-2xl border border-border bg-card p-5 sm:p-6" aria-label="Cửa hàng bán sản phẩm">
+  return <section className="rounded-xl border border-border bg-card p-5 sm:p-6" aria-label="Cửa hàng bán sản phẩm">
     <h2 className="mb-4 text-lg font-bold text-foreground">Thông tin cửa hàng</h2>
     {!result ? <p role="status" className="text-sm text-muted-foreground">Đang tải cửa hàng…</p> : result.error ?
       <div role="alert" className="text-sm text-muted-foreground">Chưa tải được thông tin cửa hàng.
@@ -33,7 +34,8 @@ export default function ProductShop({ shopId }) {
             {typeof result.shop.ratingAvg === "number" && result.shop.ratingCount > 0 && <p className="mt-1 text-sm text-muted-foreground">{result.shop.ratingAvg.toLocaleString("vi-VN")}/5 · {result.shop.ratingCount.toLocaleString("vi-VN")} đánh giá</p>}
           </div>
         </div>
-        <Link to={`/shops/${encodeURIComponent(shopId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-primary/25 px-4 text-sm font-semibold text-primary hover:bg-accent">Xem cửa hàng</Link>
+        <div className="flex flex-wrap gap-2"><ChatButton shop={result.shop} />
+        <Link to={`/shops/${encodeURIComponent(shopId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-primary/25 px-4 text-sm font-semibold text-primary hover:bg-accent">Xem cửa hàng</Link></div>
       </div>}
   </section>;
 }

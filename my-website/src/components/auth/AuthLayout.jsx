@@ -1,96 +1,42 @@
 import { Link } from "react-router-dom";
-import { Ghost, ArrowLeft, ShoppingBag } from "lucide-react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
+import { ArrowLeft, PackageCheck, ShoppingBag, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import Brand from "../common/Brand.jsx";
 
 const authLayoutStyles = {
-  page: "halloween-surface min-h-dvh bg-background px-4 py-6 sm:px-6 lg:py-10",
-  navigation: "mx-auto mb-8 flex max-w-6xl items-center justify-between gap-3",
-  brand: "flex items-center gap-2 text-lg font-extrabold tracking-tight",
-  columns: "mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1fr_1fr] lg:gap-16",
-  story: "hidden min-w-0 overflow-hidden rounded-[2rem] bg-night text-white lg:block",
-  storyCopy: "grid gap-5 p-9",
-  heading: "market-display text-5xl",
-  description: "max-w-sm text-sm leading-7 text-white/60",
-  illustration: "aspect-[7/4] w-full object-cover object-[center_45%]",
-  card: "w-full max-w-lg justify-self-center gap-6 rounded-3xl py-8 shadow-none",
-  cardHeader: "px-7 sm:px-9",
-  title: "text-3xl font-extrabold tracking-tight",
-  content: "px-7 sm:px-9",
-  footer: "justify-center px-7 text-xs text-muted-foreground",
+  page: "app-surface grid min-h-dvh bg-card lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]",
+  story: "hidden flex-col justify-between gap-10 bg-secondary text-secondary-foreground lg:flex",
+  main: "flex min-w-0 flex-col px-4 py-5 sm:px-8",
+  form: "m-auto grid w-full max-w-md gap-6 py-8",
 };
+const benefits = [
+  [Store, "Ghé từng cửa hàng và xem sản phẩm của họ"],
+  [ShoppingBag, "Mua từ nhiều shop trong cùng một giỏ"],
+  [PackageCheck, "Theo dõi trạng thái từng đơn hàng"],
+];
 
 export default function AuthLayout({ title, description, children }) {
-  return (
-    <div className={authLayoutStyles.page}>
-      {/* Navigation */}
-      <nav aria-label="Điều hướng đăng nhập" className={authLayoutStyles.navigation}>
-        <div className="flex items-center gap-2 border-1 border-slate-800/20 rounded-2xl bg-orange-500/10 px-3 py-1.5 text-sm text-orange-500">
-          <Link to="/" className={authLayoutStyles.brand} >
-          <ShoppingBag className="size-5 text-primary" aria-hidden="true" />
-          Market Lane.
-        </Link>
-        </div>
-        <Button asChild variant="ghost">
-          <Link to="/">
-            <ArrowLeft data-icon="inline-start" aria-hidden="true" />
-            Về khu chợ
-          </Link>
-        </Button>
-      </nav>
-
-      {/* Main Content Columns */}
-      <div className={authLayoutStyles.columns}>
-        {/* Left Side: Story & Illustration (Desktop Only) */}
-        <aside className={authLayoutStyles.story}>
-          <div className={authLayoutStyles.storyCopy}>
-            <Badge variant="outline" className="w-fit border-white/20 text-white">
-              <Ghost aria-hidden="true" />
-              Halloween edition
-            </Badge>
-            <h2 className={authLayoutStyles.heading}>
-              Một góc chợ.
-              <br />
-              Nhiều điều hay.
-            </h2>
-            <p className={authLayoutStyles.description}>
-              Ghé các cửa hàng, lưu những món yêu thích vào giỏ và theo dõi đơn
-              hàng trong tài khoản của bạn.
-            </p>
-          </div>
-          <img
-            src="/halloween-market.svg"
-            alt="Bí ngô và chú ma Halloween"
-            width="700"
-            height="620"
-            className={authLayoutStyles.illustration}
-          />
-        </aside>
-
-        {/* Right Side: Auth Form Card */}
-        <Card className={authLayoutStyles.card}>
-          <CardHeader className={authLayoutStyles.cardHeader}>
-            <CardTitle className={authLayoutStyles.title}>
-              <h1>{title}</h1>
-            </CardTitle>
-            <CardDescription>{description}</CardDescription>
-          </CardHeader>
-          <CardContent className={authLayoutStyles.content}>
-            {children}
-          </CardContent>
-          <CardFooter className={authLayoutStyles.footer}>
-            Market Lane · Mua sắm theo cách của bạn
-          </CardFooter>
-        </Card>
+  return <div className={authLayoutStyles.page}>
+    <aside className={authLayoutStyles.story}>
+      <div className="awning" aria-hidden="true" />
+      <div className="px-12 xl:px-16">
+        <h2 className="display-type text-4xl xl:text-5xl">Một con phố,<br />nhiều gian hàng.</h2>
+        <ul className="mt-10 grid gap-5">{benefits.map(([Icon, text]) => <li key={text} className="flex items-center gap-4 text-sm text-white/80"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white/10"><Icon aria-hidden="true" className="size-5 text-marigold" /></span>{text}</li>)}</ul>
       </div>
+      <p className="px-12 pb-8 text-xs text-white/60 xl:px-16">ShopHub</p>
+    </aside>
+    <div className={authLayoutStyles.main}>
+      <nav aria-label="Điều hướng đăng nhập" className="flex items-center justify-between gap-3">
+        <Brand />
+        <Button asChild variant="ghost"><Link to="/"><ArrowLeft aria-hidden="true" />Trang chủ</Link></Button>
+      </nav>
+      <main className={authLayoutStyles.form}>
+        <div className="grid gap-2">
+          <h1 className="text-3xl font-extrabold">{title}</h1>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+        {children}
+      </main>
     </div>
-  );
+  </div>;
 }

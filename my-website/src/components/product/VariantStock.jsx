@@ -21,7 +21,7 @@ export default function VariantStock({ variantId, children }) {
   </div>;
   return <>
     <div className="flex flex-wrap items-center gap-3">
-      <p role="status" className={`w-fit rounded-full px-3 py-1.5 text-sm font-semibold ${result.quantity ? "bg-green-50 text-green-800" : "bg-muted text-muted-foreground"}`}>
+      <p role="status" className={`w-fit rounded-full px-3 py-1.5 text-sm font-semibold ${result.quantity ? "bg-success-soft text-success" : "bg-muted text-muted-foreground"}`}>
         {result.quantity ? `Còn ${result.quantity.toLocaleString("vi-VN")} sản phẩm` : "Tạm hết hàng"}
       </p>
       <Button variant="outline" type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="min-h-11 rounded px-2 text-xs text-muted-foreground underline">Làm mới tồn kho</Button>

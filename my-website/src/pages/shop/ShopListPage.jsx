@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getShops } from "../../api/shop/shopApi.js";
 import { authErrorMessage } from "../../components/auth/authHelpers.js";
+import { CardGridSkeleton, EmptyState, ErrorState } from "../../components/common/StateBlock.jsx";
 import ShopCard from "../../components/shop/ShopCard.jsx";
 
 const shopListPageStyles = {
@@ -11,7 +12,7 @@ const shopListPageStyles = {
   heading: "text-3xl font-extrabold",
   description: "mt-2 text-sm text-muted-foreground",
   description2: "py-8 text-sm text-muted-foreground",
-  errorContainer: "grid justify-items-start gap-3 text-sm text-red-700",
+  errorContainer: "grid justify-items-start gap-3 text-sm text-destructive",
   button: "min-h-11 rounded-lg border px-4",
   description3: "text-sm text-muted-foreground",
   container: "grid justify-items-start gap-3 rounded-xl border bg-card p-6",
@@ -41,10 +42,10 @@ function ShopList({ page, onPage }) {
     return () => request.abort();
   }, [page, attempt]);
   const data = result?.data;
-  return <div className={shopListPageStyles.page2}><div><h1 className={shopListPageStyles.heading}>Khám phá cửa hàng</h1><p className={shopListPageStyles.description}>Thông tin, sản phẩm và trạng thái hoạt động của các shop trên Market Lane.</p></div>
-    {!result ? <p role="status" className={shopListPageStyles.description2}>Đang tải cửa hàng…</p> : result.error ? <div role="alert" className={shopListPageStyles.errorContainer}><p>{result.error}</p><Button variant="outline" type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className={shopListPageStyles.button}>Thử lại</Button></div> : <>
+  return <div className={shopListPageStyles.page2}><div><h1 className={shopListPageStyles.heading}>Khám phá cửa hàng</h1><p className={shopListPageStyles.description}>Thông tin, sản phẩm và trạng thái hoạt động của các shop trên ShopHub.</p></div>
+    {!result ? <CardGridSkeleton label="Đang tải cửa hàng…" className="sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" /> : result.error ? <ErrorState message={result.error} onRetry={() => { setResult(null); setAttempt((value) => value + 1); }} /> : <>
       <p className={shopListPageStyles.description3}>{data.totalElements.toLocaleString("vi-VN")} cửa hàng</p>
-      {!data.content.length ? <div className={shopListPageStyles.container}><p>Chưa có cửa hàng trong trang này.</p>{page > 1 && <Button variant="outline" type="button" onClick={() => onPage(1)} className={shopListPageStyles.button2}>Về trang đầu</Button>}</div> : <div className={shopListPageStyles.container2}>{data.content.map((shop) => <ShopCard key={shop.id} shop={shop} />)}</div>}
+      {!data.content.length ? <EmptyState title="Chưa có cửa hàng trong trang này.">{page > 1 && <Button variant="outline" type="button" onClick={() => onPage(1)}>Về trang đầu</Button>}</EmptyState> : <div className={shopListPageStyles.container2}>{data.content.map((shop) => <ShopCard key={shop.id} shop={shop} />)}</div>}
       {(data.totalPages > 1 || page > 1) && <nav aria-label="Phân trang cửa hàng" className={shopListPageStyles.navigation}><Button variant="outline" type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className={shopListPageStyles.element}>Trang trước</Button><span>Trang {page}/{Math.max(1, data.totalPages)}</span><Button variant="outline" type="button" disabled={page >= data.totalPages || page >= 10000} onClick={() => onPage(page + 1)} className={shopListPageStyles.element}>Trang sau</Button></nav>}
     </>}
   </div>;

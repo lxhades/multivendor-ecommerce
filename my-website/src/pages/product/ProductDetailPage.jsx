@@ -12,10 +12,10 @@ const productDetailPageStyles = {
   navigation: "flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground",
   link: "inline-flex min-h-11 items-center rounded hover:text-primary",
   labelText: "min-w-0 break-words",
-  description: "rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground",
-  section: "grid justify-items-start gap-4 rounded-2xl border border-red-200 bg-card p-6",
+  description: "rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground",
+  section: "grid justify-items-start gap-4 rounded-xl border border-destructive/30 bg-card p-6",
   heading: "text-lg font-bold text-foreground",
-  errorDescription: "text-sm text-red-700",
+  errorDescription: "text-sm text-destructive",
   button: "min-h-11 rounded-lg border border-primary/25 px-4 text-sm font-semibold text-primary",
 };
 

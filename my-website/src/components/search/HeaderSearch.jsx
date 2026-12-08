@@ -37,7 +37,7 @@ export default function HeaderSearch({ initialKeyword, onSearch }) {
   }
   return <form role="search" onSubmit={submit} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }} className="relative min-w-0">
     <div className="flex min-w-0 rounded-xl border border-input bg-card/95 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10">
-      <Input name="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={id} aria-activedescendant={open && active >= 0 && items[active] ? `${id}-${active}` : undefined} aria-label="Tìm kiếm sản phẩm" value={value} onChange={(event) => { setValue(event.target.value); setActive(-1); setFocused(true); }} onFocus={() => setFocused(true)} onKeyDown={keyDown} autoComplete="off" maxLength={120} placeholder="Bạn đang tìm sản phẩm gì?" className="min-h-12 min-w-0 flex-1 bg-transparent px-4 text-sm outline-none" />
+      <Input name="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={id} aria-activedescendant={open && active >= 0 && items[active] ? `${id}-${active}` : undefined} aria-label="Tìm kiếm sản phẩm" value={value} onChange={(event) => { setValue(event.target.value); setActive(-1); setFocused(true); }} onFocus={() => setFocused(true)} onKeyDown={keyDown} autoComplete="off" maxLength={120} placeholder="Bạn đang tìm sản phẩm gì?" className="min-h-12 min-w-0 flex-1 border-0 bg-transparent px-4 text-sm outline-none focus-visible:ring-0" />
       <Button variant="default" type="submit" className="m-1 min-h-10 shrink-0 rounded-lg bg-primary px-4 text-sm font-semibold text-white">Tìm kiếm</Button>
     </div>
     {open && <div className="absolute inset-x-0 top-full z-60 mt-2 overflow-hidden rounded-xl border border-border bg-card shadow-xl"><p className="px-4 pt-3 text-xs font-semibold text-muted-foreground">Gợi ý toàn bộ sản phẩm</p>
@@ -45,7 +45,7 @@ export default function HeaderSearch({ initialKeyword, onSearch }) {
       {current?.error && <p className="p-4 text-xs text-muted-foreground">Chưa tải được gợi ý. Bạn vẫn có thể bấm Tìm kiếm.</p>}
       {current && !current.error && !items.length && <p className="p-4 text-sm text-muted-foreground">Chưa có gợi ý phù hợp.</p>}
       <ul id={id} role="listbox" aria-label="Gợi ý sản phẩm">{items.map((product, index) => <li key={product.id} role="presentation"><Button variant="outline" id={`${id}-${index}`} type="button" role="option" aria-selected={active === index} onClick={() => pick(product)} className={`grid min-h-12 w-full gap-1 px-4 py-3 text-left text-sm hover:bg-accent ${active === index ? "bg-accent" : ""}`}><span className="break-words font-semibold">{product.name}</span><span className="text-xs text-muted-foreground">{product.shopName}{typeof product.minPrice === "number" ? ` · ${money.format(product.minPrice)}` : ""}</span></Button></li>)}</ul>
-      <Button variant="default" type="submit" className="min-h-11 w-full border-t border-border/60 px-4 text-left text-sm font-semibold text-primary">Xem tất cả kết quả</Button>
+      <Button variant="ghost" type="submit" className="min-h-11 w-full rounded-none border-t border-border/60 px-4 text-left text-sm font-semibold text-primary">Xem tất cả kết quả</Button>
     </div>}
   </form>;
 }
