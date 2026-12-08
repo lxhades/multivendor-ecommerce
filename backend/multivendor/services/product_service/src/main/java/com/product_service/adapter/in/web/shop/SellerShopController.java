@@ -1,6 +1,7 @@
 package com.product_service.adapter.in.web.shop;
 
 import com.product_service.adapter.in.web.Helper;
+import com.product_service.adapter.in.web.dto.request.BusinessInfoRequest;
 import com.product_service.adapter.in.web.dto.request.CreateShopRequest;
 import com.product_service.adapter.in.web.dto.request.UpdateShopRequest;
 import com.common.dto.response.ApiResponse;
@@ -29,6 +30,7 @@ public class SellerShopController {
     private final CloseShopUseCase closeShopUseCase;
     private final FindShopBySellerUseCase findShopBySellerUseCase;
     private final ChangeShopStatusUseCase changeShopStatusUseCase;
+    private final ResubmitShopRegistrationUseCase resubmitShopRegistrationUseCase;
 
     // Seller xem chi tiết shop của  mình
     private final CreateShopUseCase createShopUseCase;
@@ -48,14 +50,15 @@ public class SellerShopController {
                 createShopRequest.bannerUrl(),
                 createShopRequest.description(),
                 createShopRequest.address(),
-                createShopRequest.bankDetails()
+                createShopRequest.bankDetails(),
+                createShopRequest.business().toCommand()
         );
 
         ShopResult createdShopResult = createShopUseCase.create(userId, createShopCommand);
 
         return ResponseEntity
                 .created(URI.create("/shops/" + createdShopResult.id()))
-                .body(ApiResponse.success("Tạo cửa hàng thành công", createdShopResult));
+                .body(ApiResponse.success("Đã gửi đăng ký cửa hàng, vui lòng chờ admin duyệt", createdShopResult));
     }
 
     @GetMapping("/my-shop")
@@ -63,6 +66,18 @@ public class SellerShopController {
         UUID userId = Helper.currentUserId(actor);
         ShopResult result = findShopBySellerUseCase.get(userId);
         return ResponseEntity.ok(ApiResponse.success(result));
+    }
+
+    // Seller sửa hồ sơ kinh doanh và nộp lại (shop đang chờ duyệt hoặc bị từ chối)
+    @PutMapping("/{shopId}/registration")
+    public ResponseEntity<ApiResponse<ShopResult>> resubmitRegistration(
+            @PathVariable UUID shopId,
+            Authentication actor,
+            @Valid @RequestBody BusinessInfoRequest request) {
+
+        ShopResult result = resubmitShopRegistrationUseCase.resubmit(
+                shopId, Helper.currentUserId(actor), request.toCommand());
+        return ResponseEntity.ok(ApiResponse.success("Đã nộp lại hồ sơ đăng ký, vui lòng chờ admin duyệt", result));
     }
 
     // Seller cập nhật cửa hàng của mình
@@ -107,7 +122,7 @@ public class SellerShopController {
             Authentication actor) {
 
         UUID actorSellerId = Helper.currentUserId(actor);
-        changeShopStatusUseCase.change(shopId, actorSellerId, ShopStatus.ACTIVE,false);
+        changeShopStatusUseCase.change(shopId, actorSellerId, ShopStatus.ACTIVE, false, null);
 
         return ResponseEntity.ok(ApiResponse.success("Mở lại cửa hàng thành công", null));
     }

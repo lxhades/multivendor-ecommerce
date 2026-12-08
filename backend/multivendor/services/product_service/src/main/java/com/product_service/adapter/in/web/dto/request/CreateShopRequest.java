@@ -1,6 +1,8 @@
 package com.product_service.adapter.in.web.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.URL;
@@ -32,6 +34,10 @@ public record CreateShopRequest(
         String address,
 
         @Size(max = 500, message = "Thông tin ngân hàng quá dài")
-        String bankDetails
+        String bankDetails,
+
+        @NotNull(message = "Hồ sơ kinh doanh không được để trống")
+        @Valid
+        BusinessInfoRequest business
 ) {
 }

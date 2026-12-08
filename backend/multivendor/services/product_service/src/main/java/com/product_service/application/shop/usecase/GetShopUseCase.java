@@ -24,4 +24,15 @@ public class GetShopUseCase {
         return ShopMapper.toResult(
                 repository.findById(new ShopId(id)).orElseThrow(() -> new DomainException(ErrorCode.SHOP_NOT_FOUND)));
     }
+
+    /** Shop chờ duyệt hoặc bị từ chối coi như không tồn tại với người xem công khai. */
+    @Transactional(readOnly = true)
+    public ShopResult getPublic(UUID id) {
+        var shop = repository.findById(new ShopId(id))
+                .orElseThrow(() -> new DomainException(ErrorCode.SHOP_NOT_FOUND));
+        if (!shop.isPubliclyVisible()) {
+            throw new DomainException(ErrorCode.SHOP_NOT_FOUND);
+        }
+        return ShopMapper.toResult(shop);
+    }
 }

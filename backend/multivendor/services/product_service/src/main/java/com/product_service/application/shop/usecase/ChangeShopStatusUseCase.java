@@ -25,14 +25,18 @@ public class ChangeShopStatusUseCase {
     }
 
     @Transactional
-    public ShopResult change(UUID shopId, UUID actorSellerId, ShopStatus status,boolean isAdmin) {
+    public ShopResult change(UUID shopId, UUID actorSellerId, ShopStatus status, boolean isAdmin, String reason) {
         var shop = repository.findById(new ShopId(shopId)).orElseThrow(() -> new DomainException(ErrorCode.SHOP_NOT_FOUND));
         if(isAdmin) {
-            shop.changeStatus(status, clock.instant());
+            shop.changeStatusByAdmin(actorSellerId, status, reason, clock.instant());
             return ShopMapper.toResult(repository.save(shop));
         }
         else {
             shop.assertOwner(new SellerId(actorSellerId));
+            // Seller chỉ được mở lại shop do chính mình đóng, không tự gỡ khóa của admin.
+            if (shop.getStatus() != ShopStatus.CLOSED || status != ShopStatus.ACTIVE) {
+                throw new DomainException(ErrorCode.SHOP_STATUS_CHANGE_NOT_ALLOWED);
+            }
             shop.changeStatus(status, clock.instant());
             return ShopMapper.toResult(repository.save(shop));
         }

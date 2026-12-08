@@ -23,7 +23,7 @@ public class ShopOwnershipAdapter implements ShopOwnershipPort {
                     FROM shops 
                     WHERE id = ? 
                       AND seller_id = ? 
-                      AND status <> 'DELETED'
+                      AND status NOT IN ('DELETED', 'PENDING', 'REJECTED')
                 )
                 """;
 

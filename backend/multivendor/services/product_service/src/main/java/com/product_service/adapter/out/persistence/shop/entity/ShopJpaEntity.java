@@ -46,6 +46,29 @@ public class ShopJpaEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private ShopStatus status;
+    @Column(name = "owner_name", length = 100)
+    private String ownerName;
+    @Column(name = "business_license_number", length = 50)
+    private String businessLicenseNumber;
+    @Column(name = "license_image_url", length = 500)
+    private String licenseImageUrl;
+    @Column(name = "tax_code", length = 20)
+    private String taxCode;
+    @Column(name = "bank_name", length = 100)
+    private String bankName;
+    @Column(name = "bank_account_number", length = 30)
+    private String bankAccountNumber;
+    @Column(name = "bank_account_name", length = 100)
+    private String bankAccountName;
+    @Column(name = "rejection_reason", length = 500)
+    private String rejectionReason;
+
+    @Column(name = "status_reason", length = 500)
+    private String statusReason;
+    @Column(name = "reviewed_by")
+    private UUID reviewedBy;
+    @Column(name = "reviewed_at")
+    private Instant reviewedAt;
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)

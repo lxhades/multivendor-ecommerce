@@ -4,6 +4,7 @@ import com.product_service.adapter.out.persistence.shop.entity.ShopJpaEntity;
 import com.product_service.adapter.out.persistence.shop.mapper.ShopPersistenceMapper;
 import com.product_service.adapter.out.persistence.shop.repository.ShopJpaRepository;
 import com.product_service.domain.model.aggregate.Shop;
+import com.product_service.domain.model.enumtype.ShopStatus;
 import com.product_service.domain.model.vo.SellerId;
 import com.product_service.domain.model.vo.ShopId;
 import com.product_service.domain.model.vo.Slug;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -34,6 +36,22 @@ public class ShopRepositoryAdapter implements ShopRepository {
     public Page<Shop> findAll(Pageable pageable) {
         Page<ShopJpaEntity> jpaPage = jpa.findAllByOrderByCreatedAtDesc(pageable);
         return jpaPage.map(ShopPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public Page<Shop> findAllPublic(Pageable pageable) {
+        return jpa.findByStatusNotInOrderByCreatedAtDesc(
+                List.of(ShopStatus.PENDING, ShopStatus.REJECTED), pageable).map(ShopPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public Page<Shop> findByStatus(ShopStatus status, Pageable pageable) {
+        return jpa.findByStatusOrderByCreatedAtAsc(status, pageable).map(ShopPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public boolean existsByTaxCode(String taxCode, ShopId excludingId) {
+        return excludingId == null ? jpa.existsByTaxCode(taxCode) : jpa.existsByTaxCodeAndIdNot(taxCode, excludingId.value());
     }
 
     @Override

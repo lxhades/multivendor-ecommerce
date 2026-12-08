@@ -20,6 +20,11 @@ public record ShopResult(
         BigDecimal ratingAvg,
         long ratingCount,
         long productCount,
+        BusinessInfoResult business,
+        String rejectionReason,
+        String statusReason,
+        UUID reviewedBy,
+        Instant reviewedAt,
         Instant createdAt,
         Instant updatedAt
 ) {

@@ -22,4 +22,9 @@ public class ListShopsUseCase {
         Page<Shop> shopPage = repository.findAll(pageable);
         return shopPage.map(ShopMapper::toResult);
     }
+
+    @Transactional(readOnly = true)
+    public Page<ShopResult> listPublic(Pageable pageable) {
+        return repository.findAllPublic(pageable).map(ShopMapper::toResult);
+    }
 }

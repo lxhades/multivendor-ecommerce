@@ -23,14 +23,14 @@ public class PublicShopController {
     // Xem danh sách cửa hàng (Phân trang)
     @GetMapping
     public ResponseEntity<ApiResponse<Page<PublicShopResult>>> list(Pageable pageable) {
-        Page<PublicShopResult> shopResultPage = listShopsUseCase.list(pageable).map(PublicShopResult::from);
+        Page<PublicShopResult> shopResultPage = listShopsUseCase.listPublic(pageable).map(PublicShopResult::from);
         return ResponseEntity.ok(ApiResponse.success(shopResultPage));
     }
 
     // Xem chi tiết cửa hàng theo ID
     @GetMapping("/{shopId}")
     public ResponseEntity<ApiResponse<PublicShopResult>> findById(@PathVariable UUID shopId) {
-        PublicShopResult result = PublicShopResult.from(getShopUseCase.get(shopId));
+        PublicShopResult result = PublicShopResult.from(getShopUseCase.getPublic(shopId));
         return ResponseEntity.ok(ApiResponse.success(result));
     }
 }

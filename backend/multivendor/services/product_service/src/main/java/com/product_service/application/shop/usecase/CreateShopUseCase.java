@@ -6,6 +6,7 @@ import com.product_service.application.shop.command.CreateShopCommand;
 import com.product_service.application.shop.mapper.ShopMapper;
 import com.product_service.application.shop.result.ShopResult;
 import com.product_service.domain.model.aggregate.Shop;
+import com.product_service.domain.model.vo.BusinessProfile;
 import com.product_service.domain.model.vo.SellerId;
 import com.product_service.domain.model.vo.ShopId;
 import com.product_service.domain.model.vo.Slug;
@@ -31,10 +32,12 @@ public class CreateShopUseCase {
     @Transactional
     public ShopResult create(UUID sellerId, CreateShopCommand command) {
         if(repository.existsShopBySellerId(new SellerId(sellerId))){
-            throw new RuntimeException(("Bạn đã có cửa hàng, không thể tạo thêm!"));
+            throw new DomainException(ErrorCode.SHOP_ALREADY_EXISTS);
         }
 
         Objects.requireNonNull(command, "Yêu cầu xử lý không được để trống");
+        BusinessProfile business = ShopBusinessSupport.toProfile(command.business());
+        ShopBusinessSupport.assertTaxCodeFree(repository, business, null);
         Slug slug = new Slug(command.slug());
         if (repository.existsBySlug(slug, null)) throw new DomainException(ErrorCode.SHOP_SLUG_ALREADY_EXISTS);
 
@@ -52,6 +55,9 @@ public class CreateShopUseCase {
                 command.address(),
                 command.bankDetails(),
                 clock.instant());
+
+        // Shop ở trạng thái PENDING cho đến khi admin duyệt.
+        shop.submitRegistration(business, clock.instant());
 
         return ShopMapper.toResult(repository.save(shop));
     }
