@@ -64,7 +64,10 @@ API tài khoản dùng JWT của chính tài khoản. Thay `buyerAccessToken` b�
 |---|---|---|---|---|
 | POST | `/auth/register` | Công khai | Đăng ký Buyer | `register` |
 | POST | `/auth/login` | Công khai | Đăng nhập tài khoản | `login` |
-| GET | `/auth/me` | BUYER | Xem tài khoản | — |
+| GET | `/auth/me` | Đã đăng nhập | Xem tài khoản (kèm `fullName`, `avatarUrl`, `emailVerified`) | — |
+| PUT | `/auth/me` | Đã đăng nhập | Tự sửa hồ sơ: `fullName`, `phone`, `avatarUrl` (URL http/https, rỗng để xóa). Email không đổi được | `profile` |
+| POST | `/auth/verify-email` | Công khai | Xác thực email bằng OTP 6 số `{email, code}` | `verify` |
+| POST | `/auth/resend-verification` | Công khai | Gửi lại OTP `{email}`; luôn trả 200 để không lộ email nào đã đăng ký | `verify` |
 | PUT | `/auth/forgotpassword` | Công khai | Quên mật khẩu (gửi email) | `forgot` |
 | PUT | `/auth/changepassword` | BUYER | Đổi mật khẩu | `password` |
 | POST | `/auth/refresh` | Refresh token | Đổi access và refresh token | `refresh` |
@@ -105,12 +108,16 @@ Catalog công khai. Seller quản lý dữ liệu của shop mình. Route `/inte
 | GET | `/media/{domain}/{entityId}/videos/{fileName}` | Công khai | Xem video đã upload | — |
 | GET | `/media/{domain}/{entityId}/variants/{variantId}/images/{fileName}` | Công khai | Xem ảnh upload vào thư mục variant | — |
 | GET | `/media/{domain}/{entityId}/variants/{variantId}/videos/{fileName}` | Công khai | Xem video upload vào thư mục variant | — |
-| POST | `/api/shops/seller` | SELLER | Tạo shop | `shop` |
+| POST | `/api/shops/seller` | SELLER | Đăng ký shop kèm hồ sơ kinh doanh `business`; shop ở trạng thái `PENDING` chờ admin duyệt | `shop` |
+| PUT | `/api/shops/seller/{shopId}/registration` | SELLER | Sửa hồ sơ kinh doanh và nộp lại (chỉ khi `PENDING` hoặc `REJECTED`) | `shop` |
 | GET | `/api/shops/seller/my-shop` | SELLER | Shop của Seller | — |
 | PUT | `/api/shops/seller/{shopId}` | SELLER | Cập nhật shop | `shop` |
 | DELETE | `/api/shops/seller/{shopId}` | SELLER | Đóng shop | — |
 | PATCH | `/api/shops/seller/{shopId}` | SELLER | Mở lại shop | — |
 | GET | `/api/shops/admin?page=0&size=20` | ADMIN | Admin liệt kê shop | — |
+| GET | `/api/shops/admin/pending?page=0&size=20` | ADMIN | Hàng chờ duyệt, cũ nhất trước | — |
+| POST | `/api/shops/admin/{shopId}/approve` | ADMIN | Duyệt shop, chuyển `ACTIVE` | — |
+| POST | `/api/shops/admin/{shopId}/reject` | ADMIN | Từ chối shop `{reason}`; seller sửa rồi nộp lại | `shop` |
 | GET | `/api/shops/admin/{shopId}` | ADMIN | Admin xem shop | — |
 | PATCH | `/api/shops/admin/{shopId}/status?shopStatus=ACTIVE` | ADMIN | Admin đổi trạng thái shop | — |
 | DELETE | `/api/shops/admin/{shopId}` | ADMIN | Admin đóng shop | — |
@@ -134,7 +141,7 @@ Catalog công khai. Seller quản lý dữ liệu của shop mình. Route `/inte
 
 #### Media: upload ảnh/video và lưu URL
 
-Phần này mô tả `MediaController`, `LocalMediaStorageService`, `WebConfig` và `application.properties` hiện tại; thay cho các route dự kiến trong kế hoạch media trước đó. Module hiện ghi file vào `./uploads/media/...`, phục vụ tại `/media/**`, không dùng `/public/**`.
+Phần này mô tả `MediaController`, `LocalMediaStorageService`, `WebConfig` và `application.yml` hiện tại; thay cho các route dự kiến trong kế hoạch media trước đó. Module hiện ghi file vào `./uploads/media/...`, phục vụ tại `/media/**`, không dùng `/public/**`.
 
 **Upload:** `POST http://localhost:8082/api/media/upload`, body `multipart/form-data`, mỗi request một file. `domain`, `entityId`, `variantId` là request parameter: có thể đặt trong query hoặc trường text của form-data. `file` là part nhị phân.
 
@@ -378,12 +385,19 @@ Khách chỉ nhận `variantId` và `availableQuantity`. Tồn quản trị có 
 | GET | `/api/inventories/seller?shopId={shopId}` | SELLER | Seller xem kho theo shop | — |
 | GET | `/api/inventories/seller/{inventoryId}` | SELLER | Seller xem chi tiết kho | — |
 | GET | `/api/inventories/seller/variants/{variantId}` | SELLER | Seller xem kho theo biến thể | — |
-| PATCH | `/api/inventories/seller/variants/{variantId}/stock` | SELLER | Seller điều chỉnh tồn | `adjust` |
+| PATCH | `/api/inventories/seller/variants/{variantId}/stock/increase` | SELLER | Seller nhập kho, cộng thêm `{quantity, note}`; `note` (lý do) bắt buộc, ghi `INBOUND` | `adjust` |
+| PATCH | `/api/inventories/seller/variants/{variantId}/stock` | SELLER | Seller chỉnh tồn về số mới `{newQuantity, note}`; `note` (lý do) bắt buộc, ghi `ADJUSTMENT` | `adjust` |
+| GET | `/api/inventories/seller/variants/{variantId}/movements` | SELLER | Lịch sử xuất nhập kho của một biến thể | — |
+| GET | `/api/inventories/seller/movements?shopId={shopId}` | SELLER | Lịch sử xuất nhập kho của cả shop | — |
+| GET | `/api/inventories/admin/variants/{variantId}/movements` | ADMIN | Lịch sử kho của biến thể | — |
+| GET | `/api/inventories/admin/movements?shopId={shopId}` | ADMIN | Lịch sử kho của shop | — |
 | GET | `/api/inventories/admin?shopId={shopId}` | ADMIN | Admin xem kho theo shop | — |
 | GET | `/api/inventories/admin/{inventoryId}` | ADMIN | Admin xem chi tiết kho | — |
 | GET | `/api/inventories/admin/variants/{variantId}` | ADMIN | Admin xem kho theo biến thể | — |
 | POST | `/api/inventories/admin` | ADMIN | Khởi tạo kho thủ công | `inventory` |
-| PATCH | `/api/inventories/admin/increase-stock` | ADMIN | Tăng tồn | `increase` |
+| PATCH | `/api/inventories/admin/increase-stock?note=` | ADMIN | Tăng tồn (ghi lịch sử loại `INBOUND`) | `increase` |
+
+**Lịch sử kho** (4 route `movements` ở trên). Query: `type` (`INBOUND`, `OUTBOUND`, `ADJUSTMENT`, `RESERVE`, `RELEASE`), `from`, `to` (ISO-8601, `to` không tính), `page` (từ 0), `size` (mặc định 20, tối đa 100). Mới nhất trước. Mỗi dòng có `onHandDelta` (tồn thực: nhập dương, xuất âm), `reservedDelta` (số đang giữ cho đơn), `onHandAfter`, `reservedAfter`, `availableAfter`, `referenceType` (`MANUAL` hoặc `ORDER`), `referenceId` (mã đơn), `actorId` (người thao tác, null khi hệ thống tự ghi), `note`. Seller nhập kho qua `.../stock/increase` (`INBOUND`), chỉnh về số mới qua `.../stock` (`ADJUSTMENT`, kiểm kê hoặc sửa sai); cả hai bắt buộc có lý do. Dữ liệu seed không có lịch sử trước thời điểm bật tính năng.
 | POST | `/api/reservations/admin` | ADMIN | Tạo giữ chỗ thủ công | `reserve` |
 | GET | `/api/reservations/admin?orderId={orderId}` | ADMIN | Danh sách giữ chỗ theo đơn | — |
 | GET | `/api/reservations/admin/{reservationId}` | ADMIN | Chi tiết giữ chỗ | — |
@@ -586,3 +600,66 @@ Lỗi tham số UUID/enum/ngày/page/size/q trả HTTP 400; thiếu đăng nhậ
 GET trực tiếp `/actuator/health`, `/actuator/health/liveness`, `/actuator/health/readiness` trên port mỗi service không cần token, chỉ expose health và không trả chi tiết. Readiness gồm application readiness + db, Auth thêm redis; không xác nhận mọi dependency nghiệp vụ. Gateway hiện không route /actuator. Chế độ hạ tầng cho IDE dùng docker-compose.infrastructure.yml; full Docker dùng file base + apps. Xem DOCKER-DEVELOPMENT.md.
 
 Thiết kế Media cũ dùng media object/MediaStoragePort/staging không phải implementation hiện tại. MediaController dùng LocalMediaStorageService và mediaJson chuỗi mảng URL/imageUrl; MediaCleanupJob hiện không chạy cleanup. Không tự suy luận có API xóa upload hoặc giới hạn 10 ảnh/1 video backend từ thiết kế cũ. Khi gỡ ảnh cần giữ tham chiếu lịch sử trong order.
+
+## Quyết toán doanh thu tháng — 06/12/2026
+
+Order service, qua Kong `/api/settlements/**` (ADR 0009). Tiền là số nguyên VND. `period` dạng `YYYY-MM`. Mọi route cần `Authorization: Bearer`. Response bọc `{ "message", "data", "timestamp" }`; danh sách trả `data = { items, total, page, size }` (`page` tính từ 0).
+
+Quy tắc tiền: `grossAmount` = tổng `subtotal` đơn đã giao trong tháng (không gồm phí ship); `commissionAmount = grossAmount × commissionBps / 10000` làm tròn lên từ 0.5; `netAmount = grossAmount − commissionAmount` là số shop thực nhận. `commissionBps` 500 = 5%.
+
+### Trạng thái `status`
+
+| Giá trị | Ý nghĩa | Chuyển tiếp |
+|---|---|---|
+| `PENDING_REVIEW` | Hệ thống vừa tạo, chờ admin | duyệt → `APPROVED`; tạm giữ → `ON_HOLD` |
+| `APPROVED` | Đã duyệt, có thông tin ngân hàng người nhận | mark-paid → `PAID`; tạm giữ → `ON_HOLD` |
+| `ON_HOLD` | Tạm giữ, có `holdReason` | gỡ giữ → `PENDING_REVIEW` (thông tin ngân hàng bị xóa, duyệt lại sẽ lấy mới) |
+| `PAID` | Đã chi trả, có `transferReference`, `paidAt` | Trạng thái cuối |
+
+### Đối tượng `SettlementView`
+
+`id`, `shopId`, `period`, `orderCount`, `grossAmount`, `commissionBps`, `commissionAmount`, `netAmount`, `status`, `holdReason`, `reviewedBy`, `reviewedAt`, `transferReference`, `paidBy`, `paidAt`, `createdAt`, `updatedAt`. Các trường người nhận `sellerId`, `shopName`, `bankName`, `bankAccountNumber`, `bankAccountName` chỉ có giá trị từ lúc duyệt (trước đó là `null`). Seller cũng nhận các trường này.
+
+`SettlementItemView`: `orderId`, `amount` (subtotal đơn), `deliveredAt`.
+
+### Admin (role `ADMIN`)
+
+| Method | Route | Mô tả |
+|---|---|---|
+| GET | `/api/settlements/admin?period=2026-11&status=PENDING_REVIEW&shopId=<uuid>&page=0&size=20` | Danh sách phân trang, mọi tham số lọc đều tùy chọn |
+| GET | `/api/settlements/admin/summary?period=2026-11` | `PeriodSummary`: `period`, `settlementCount`, `orderCount`, `grossAmount`, `commissionAmount` (doanh thu hoa hồng của nền tảng), `netAmount`, `paidNetAmount` (đã chi), `countByStatus` (map trạng thái → số bảng) |
+| GET | `/api/settlements/admin/{id}` | Chi tiết một bảng |
+| GET | `/api/settlements/admin/{id}/items?page=0&size=50` | Các đơn tạo nên bảng |
+| POST | `/api/settlements/admin/generate?period=2026-11` | Tạo thủ công; bỏ `period` thì lấy tháng trước. Trả `{ period, created, skipped, failed }`. Chạy lại an toàn |
+| POST | `/api/settlements/admin/{id}/approve` | Duyệt; server lấy thông tin ngân hàng của shop. Không body |
+| POST | `/api/settlements/admin/{id}/hold` | Body `{ "reason": "..." }` (bắt buộc, tối đa 500 ký tự) |
+| POST | `/api/settlements/admin/{id}/release` | Gỡ tạm giữ. Không body |
+| POST | `/api/settlements/admin/{id}/mark-paid` | Body `{ "transferReference": "FT26120100123" }` (bắt buộc, tối đa 100 ký tự). Chỉ khi `APPROVED`; hệ thống không tự chuyển tiền, admin chuyển khoản trước rồi ghi nhận |
+| GET | `/api/settlements/admin/commission-rate` | `{ commissionBps, updatedBy, updatedAt }` |
+| PUT | `/api/settlements/admin/commission-rate` | Body `{ "commissionBps": 500 }`, 0–5000. Chỉ áp cho bảng tạo sau đó |
+
+Luồng màn hình gợi ý: chọn tháng → `summary` + danh sách `PENDING_REVIEW` → xem `items` → `approve` (hiện thông tin ngân hàng để chuyển khoản) → nhập mã giao dịch → `mark-paid`.
+
+### Seller (role `SELLER`, chủ shop)
+
+| Method | Route | Mô tả |
+|---|---|---|
+| GET | `/api/settlements/seller/shops/{shopId}?year=2026&page=0&size=12` | Lịch sử thanh toán hàng tháng, mới nhất trước; `year` tùy chọn |
+| GET | `/api/settlements/seller/shops/{shopId}/{settlementId}` | Chi tiết một tháng |
+| GET | `/api/settlements/seller/shops/{shopId}/{settlementId}/items?page=0&size=50` | Các đơn của tháng đó |
+
+Shop không thuộc seller trả `403`; bảng không thuộc shop trong đường dẫn trả `SETTLEMENT_NOT_FOUND`. Seller thấy mọi trạng thái, kể cả `PENDING_REVIEW`; nên hiển thị `PAID` là "Đã thanh toán" và các trạng thái còn lại là "Đang xử lý".
+
+### Mã lỗi mới
+
+| `code` | HTTP | Khi nào |
+|---|---|---|
+| `SETTLEMENT_NOT_FOUND` | 404 | Không có bảng, hoặc bảng không thuộc shop trong đường dẫn |
+| `SETTLEMENT_INVALID_STATE` | 409 | Sai trạng thái (ví dụ trả khi chưa duyệt, duyệt hai lần) |
+| `SETTLEMENT_PERIOD_NOT_CLOSED` | 400 | Tạo cho tháng hiện tại hoặc tương lai |
+| `INVALID_COMMISSION_RATE` | 400 | `commissionBps` ngoài 0–5000 |
+| `SHOP_PAYOUT_INFO_UNAVAILABLE` | 503 | Không lấy được thông tin ngân hàng của shop khi duyệt; thử lại sau hoặc kiểm tra product_service |
+
+### Thông báo sau khi chi trả
+
+Khi `mark-paid` thành công, server phát event `MonthlySettlementPaid` (`settlement.paid.v1`); auth_service gửi email cho seller: kỳ, số đơn, doanh thu, hoa hồng, thực nhận, mã giao dịch. Email gửi bất đồng bộ nên frontend không chờ; chưa có API xem hộp thư thông báo.
