@@ -52,6 +52,22 @@ spring:
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:changeme}
 
+  # Kafka: nhận settlement.paid.v1 để báo seller đã được chi trả doanh thu tháng
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: auth-settlement-paid-consumer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+      auto-startup: ${AUTH_KAFKA_LISTENER_ENABLED:true}
+
   # Mail
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
@@ -79,10 +95,24 @@ security:
     public-key-location: ${JWT_PUBLIC_KEY_LOCATION:classpath:certs/public_key.pem}
 
 auth:
+  kafka:
+    settlement-paid-topic: settlement.paid.v1
+    consumer:
+      retry-max-attempts: 5
+      retry-initial-interval-ms: 1000
+      retry-max-interval-ms: 30000
+
   access-token:
     expiration: ${ACCESS_TOKEN_EXPIRATION:900}
   refresh-token:
     expiration: ${REFRESH_TOKEN_EXPIRATION:604800}
+
+  email-verification:
+    # false: bỏ bước OTP (dev không cấu hình mail); tài khoản mới tự coi là đã xác thực.
+    required: ${AUTH_EMAIL_VERIFICATION_REQUIRED:true}
+    otp-ttl-seconds: ${AUTH_OTP_TTL_SECONDS:600}
+    resend-cooldown-seconds: ${AUTH_OTP_RESEND_COOLDOWN_SECONDS:60}
+    max-attempts: ${AUTH_OTP_MAX_ATTEMPTS:5}
 
 # Swagger / Springdoc
 springdoc:

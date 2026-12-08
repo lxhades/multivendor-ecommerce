@@ -2,6 +2,7 @@ package com.auth_service.adapters.in.web.controller;
 
 
 import com.auth_service.adapters.in.web.dto.request.AdminUpdateUserRequest;
+import com.auth_service.adapters.in.web.dto.request.AdminUserRoleRequest;
 import com.auth_service.adapters.in.web.dto.request.AdminUserStatusRequest;
 import com.auth_service.application.usecase.ManageAdminUserUseCase;
 import jakarta.validation.Valid;
@@ -60,6 +61,13 @@ public class AdminUserController {
             @Valid @RequestBody AdminUpdateUserRequest request, Authentication actor) {
         return ResponseEntity.ok(ApiResponse.success("Cập nhật người dùng thành công",
                 manageUser.update(actor.getName(), userId, request.email(), request.phone())));
+    }
+
+    @PatchMapping("/{userId}/role")
+    public ResponseEntity<ApiResponse<AdminUserResult>> role(@PathVariable String userId,
+            @Valid @RequestBody AdminUserRoleRequest request, Authentication actor) {
+        return ResponseEntity.ok(ApiResponse.success("Cập nhật vai trò thành công",
+                manageUser.changeRole(actor.getName(), userId, request.role())));
     }
 
     @PatchMapping("/{userId}/status")

@@ -12,7 +12,6 @@ import com.auth_service.domain.model.aggregate.User;
 import com.auth_service.domain.model.entity.RefreshToken;
 import com.auth_service.domain.model.enumtype.UserStatus;
 import com.auth_service.domain.model.vo.Email;
-import com.auth_service.infrastructure.security.RefreshTokenGenerator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,22 +25,21 @@ public class LoginUserUseCase {
     private final PasswordHasher passwordHasher;
     private final TokenProvider tokenProvider;
     private final RefreshTokenRepository refreshTokenRepository;
-    private final RefreshTokenGenerator refreshTokenGenerator;
 
     @Value("${auth.refresh-token.expiration}")
     private long refreshTokenExpiration;
 
+    @Value("${auth.email-verification.required:true}")
+    private boolean emailVerificationRequired;
+
     public LoginUserUseCase(UserRepository userRepository,
                             PasswordHasher passwordHasher,
                             TokenProvider tokenProvider,
-                            RefreshTokenRepository refreshTokenRepository,
-                            RefreshTokenGenerator refreshTokenGenerator) {
+                            RefreshTokenRepository refreshTokenRepository) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
         this.tokenProvider = tokenProvider;
         this.refreshTokenRepository = refreshTokenRepository;
-        this.refreshTokenGenerator = refreshTokenGenerator;
-
     }
 
     @Transactional
@@ -59,9 +57,12 @@ public class LoginUserUseCase {
         if (!passwordMatches) {
             throw new DomainException(ErrorCode.INVALID_PASSWORD);
         }
+        if (emailVerificationRequired && !user.isEmailVerified()) {
+            throw new DomainException(ErrorCode.EMAIL_NOT_VERIFIED);
+        }
         String accessToken = tokenProvider.generateAccessToken(user);
 
-        String refreshTokenValue = refreshTokenGenerator.generate();
+        String refreshTokenValue = tokenProvider.generateRefreshToken();
 
         Instant refreshTokenExpiresAt =
                 Instant.now().plusSeconds(refreshTokenExpiration);

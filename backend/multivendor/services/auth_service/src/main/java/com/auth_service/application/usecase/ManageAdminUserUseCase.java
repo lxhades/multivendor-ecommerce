@@ -54,6 +54,18 @@ public class ManageAdminUserUseCase {
         return result(user);
     }
 
+    /** Vai trò mới có hiệu lực ở lần cấp token kế tiếp (đăng nhập hoặc làm mới phiên). */
+    @Transactional
+    public AdminUserResult changeRole(String actorId, String targetId, Role role) {
+        requireActiveAdmin(actorId);
+        if (role == null) throw new IllegalArgumentException("Vai trò là bắt buộc");
+        if (id(actorId).equals(id(targetId))) throw new ResponseStatusException(HttpStatus.CONFLICT, "Không thể tự đổi vai trò của tài khoản đang đăng nhập");
+        User user = targetForUpdate(targetId);
+        if (user.getRole() != role && !users.changeRole(user.getUserId(), role)) throw new DomainException(ErrorCode.USER_NOT_FOUND);
+        // changeRole cập nhật trực tiếp trong DB nên không đọc lại từ persistence context.
+        return new AdminUserResult(user.getUserId().toString(), user.getEmail().getValue(), user.getPhone().value(), user.getStatus(), role);
+    }
+
     @Transactional
     public void delete(String actorId, String targetId) {
         requireActiveAdmin(actorId);

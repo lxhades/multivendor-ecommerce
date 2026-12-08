@@ -20,6 +20,9 @@ public class User {
     private PasswordHash passwordHash;
     private UserStatus status;
     private Role role;
+    private String fullName;
+    private String avatarUrl;
+    private boolean emailVerified;
     private final List<Address> addresses;
     private Instant createdAt;
     private Instant updatedAt;
@@ -48,6 +51,9 @@ public class User {
                                     PasswordHash passwordHash,
                                     UserStatus status,
                                     Role role,
+                                    String fullName,
+                                    String avatarUrl,
+                                    boolean emailVerified,
                                     List<Address> addresses,
                                     Instant createdAt,
                                     Instant updatedAt) {
@@ -57,6 +63,10 @@ public class User {
         user.status = Objects.requireNonNull(status, "Trạng thái không được để trống");
 
         user.role = Objects.requireNonNull(role, "Vai trò không được để trống");
+
+        user.fullName = fullName;
+        user.avatarUrl = avatarUrl;
+        user.emailVerified = emailVerified;
 
         user.addresses.clear();
         user.addresses.addAll(Objects.requireNonNull(addresses, "Danh sách địa chỉ không được để trống"));
@@ -71,6 +81,38 @@ public class User {
         this.email = Objects.requireNonNull(email, "Email không được để trống");
         this.phone = Objects.requireNonNull(phone, "Số điện thoại không được để trống");
         this.updatedAt = Instant.now();
+    }
+
+    /** Người dùng tự sửa hồ sơ. Email không đổi ở đây vì cần xác thực lại. */
+    public void updateProfile(String fullName, Phone phone, String avatarUrl) {
+        this.fullName = normalize(fullName, 100, "Tên");
+        this.phone = Objects.requireNonNull(phone, "Số điện thoại không được để trống");
+        this.avatarUrl = normalize(avatarUrl, 500, "Đường dẫn ảnh đại diện");
+        this.updatedAt = Instant.now();
+    }
+
+    public void verifyEmail() {
+        if (this.emailVerified) {
+            throw new DomainException(ErrorCode.EMAIL_ALREADY_VERIFIED);
+        }
+        this.emailVerified = true;
+        this.updatedAt = Instant.now();
+    }
+
+    /** Dùng khi tắt yêu cầu xác thực email (môi trường dev). */
+    public void markEmailVerified() {
+        this.emailVerified = true;
+    }
+
+    private static String normalize(String value, int maxLength, String label) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.length() > maxLength) {
+            throw new IllegalArgumentException(label + " không được vượt quá " + maxLength + " ký tự");
+        }
+        return trimmed;
     }
 
     public void changePassword(PasswordHash newPasswordHash) {
@@ -151,6 +193,18 @@ public class User {
 
     public Role getRole() {
         return role;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
     }
 
     public List<Address> getAddresses() {

@@ -32,7 +32,9 @@ public class AuthController {
     private final LogoutUseCase logoutUseCase;
     private final GetCurrentUserUseCase getCurrentUserUseCase;
     private final RegisterSellerUseCase registerSellerUseCase;
-    private final RegisterAdminUseCase  registerAdminUseCase;
+    private final UpdateProfileUseCase updateProfileUseCase;
+    private final VerifyEmailUseCase verifyEmailUseCase;
+    private final ResendEmailVerificationUseCase resendEmailVerificationUseCase;
 
     @GetMapping("/hello")
     public String hello(){
@@ -53,13 +55,6 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Đăng ký thành công", result));
-    }
-    @PostMapping("/registerAdmin")
-    public ResponseEntity<ApiResponse<Void>> registerAdmin(
-            @RequestParam("userId") UUID userId) {
-
-        registerAdminUseCase.execute(userId);
-        return ResponseEntity.ok(ApiResponse.success("Cấp quyền quản trị thành công", null));
     }
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginUserResult>> login(
@@ -82,6 +77,35 @@ public class AuthController {
     ) {
         CurrentUserResult result = getCurrentUserUseCase.execute(actor.getName());
         return ResponseEntity.ok(ApiResponse.success(result));
+    }
+
+    // Người dùng tự sửa hồ sơ: tên, số điện thoại, ảnh đại diện
+    @PutMapping("/me")
+    public ResponseEntity<ApiResponse<CurrentUserResult>> updateMe(
+            Authentication actor,
+            @Valid @RequestBody UpdateProfileRequest request
+    ) {
+        CurrentUserResult result = updateProfileUseCase.execute(new UpdateProfileCommand(
+                actor.getName(),
+                request.fullName(),
+                request.phone(),
+                request.avatarUrl()
+        ));
+        return ResponseEntity.ok(ApiResponse.success("Cập nhật hồ sơ thành công", result));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<ApiResponse<Void>> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        verifyEmailUseCase.execute(new VerifyEmailCommand(request.email(), request.code()));
+        return ResponseEntity.ok(ApiResponse.success("Xác thực email thành công", null));
+    }
+
+    @PostMapping("/resend-verification")
+    public ResponseEntity<ApiResponse<Void>> resendVerification(
+            @Valid @RequestBody ResendVerificationRequest request) {
+        resendEmailVerificationUseCase.execute(request.email());
+        return ResponseEntity.ok(ApiResponse.success(
+                "Nếu email hợp lệ và chưa xác thực, mã mới đã được gửi", null));
     }
 
     @PutMapping("/forgotpassword")

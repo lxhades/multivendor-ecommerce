@@ -27,12 +27,19 @@ public class GetCurrentUserUseCase {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new DomainException(ErrorCode.USER_NOT_FOUND));
 
+        return toResult(user);
+    }
+
+    static CurrentUserResult toResult(User user) {
         return new CurrentUserResult(
                 user.getUserId().toString(),
                 user.getEmail().getValue(),
                 user.getPhone().value(),
                 user.getStatus(),
-                user.getRole()
+                user.getRole(),
+                user.getFullName(),
+                user.getAvatarUrl(),
+                user.isEmailVerified()
         );
     }
 }

@@ -41,6 +41,15 @@ public class UserEntity {
     private Role role;
 
 
+    @Column(name = "full_name", length = 100)
+    private String fullName;
+
+    @Column(name = "avatar_url", length = 500)
+    private String avatarUrl;
+
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified;
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<AddressEntity> addresses = new ArrayList<>();
 

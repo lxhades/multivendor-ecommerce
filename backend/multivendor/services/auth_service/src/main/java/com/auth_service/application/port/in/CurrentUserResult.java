@@ -9,6 +9,9 @@ public record CurrentUserResult(
         String email,
         String phone,
         UserStatus status,
-        Role role
+        Role role,
+        String fullName,
+        String avatarUrl,
+        boolean emailVerified
 ) {
 }

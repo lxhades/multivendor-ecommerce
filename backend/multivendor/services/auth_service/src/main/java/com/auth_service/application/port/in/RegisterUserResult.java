@@ -4,7 +4,8 @@ public record RegisterUserResult(
         String userId,
         String email,
         String phone,
-        String status
+        String status,
+        boolean emailVerified
 ) {
 }
 

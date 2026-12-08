@@ -32,6 +32,9 @@ public class UserMapper {
         entity.setPasswordHash(user.getPasswordHash().value());
         entity.setStatus(user.getStatus());
         entity.setRole(user.getRole());
+        entity.setFullName(user.getFullName());
+        entity.setAvatarUrl(user.getAvatarUrl());
+        entity.setEmailVerified(user.isEmailVerified());
         entity.setCreatedAt(user.getCreatedAt());
         entity.setUpdatedAt(user.getUpdatedAt());
 
@@ -58,6 +61,9 @@ public class UserMapper {
                 new PasswordHash(entity.getPasswordHash()),
                 entity.getStatus(),
                 entity.getRole(),
+                entity.getFullName(),
+                entity.getAvatarUrl(),
+                entity.isEmailVerified(),
                 entity.getAddresses().stream()
                         .map(addressMapper::toDomain)
                         .toList(),

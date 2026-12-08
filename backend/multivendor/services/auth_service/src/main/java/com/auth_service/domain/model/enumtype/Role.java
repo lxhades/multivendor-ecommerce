@@ -11,7 +11,8 @@ public enum Role {
         return switch (this) {
             case BUYER -> List.of(BUYER.name());
             case SELLER -> List.of(BUYER.name(), SELLER.name());
-            case ADMIN -> List.of(BUYER.name(), SELLER.name(), ADMIN.name());
+            // Admin chỉ quản trị sàn, không mua và không bán (ADR 0010).
+            case ADMIN -> List.of(ADMIN.name());
         };
     }
 }
