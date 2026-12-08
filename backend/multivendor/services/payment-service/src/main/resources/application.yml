@@ -1,0 +1,66 @@
+server:
+  port: ${SERVER_PORT:8088}
+
+spring:
+  application:
+    name: payment-service
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5438/payment_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  flyway:
+    enabled: true
+    clean-disabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER:auth-service}
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/oauth2/jwks}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    consumer:
+      group-id: payment-command-consumer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+
+payment:
+  # Địa chỉ trình duyệt dùng để tới backend (qua Kong) và tới frontend.
+  public-url: ${PAYMENT_PUBLIC_URL:http://localhost:8000}
+  frontend-url: ${PAYMENT_FRONTEND_URL:http://localhost:3000}
+  mock:
+    # Cổng giả lập không trừ tiền thật; đặt false khi chạy thật.
+    enabled: ${PAYMENT_MOCK_ENABLED:true}
+    secret: ${PAYMENT_MOCK_SECRET:}
+  kafka:
+    command-topic: payment.command.v1
+    result-topic: payment.result.v1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+        liveness:
+          include: livenessState
