@@ -1,16 +1,33 @@
-# React + Vite
+# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19, Vite, Tailwind CSS 4, React Router, Axios. Cần Node.js 20.19+ hoặc 22.12+.
 
-Currently, two official plugins are available:
+## Lệnh
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm ci            # cài dependency
+npm run dev       # chạy tại http://localhost:3000
+npm run build     # build ra dist/
+npm run preview   # xem thử bản build
+npm run lint      # kiểm tra mã
+```
 
-## React Compiler
+## Kết nối backend
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Cần backend chạy trước (xem [README gốc](../README.md)). Không cần file `.env`:
 
-## Expanding the ESLint configuration
+- Khi `npm run dev`, API được gọi tới Kong `http://localhost:8000`.
+- Bản build gọi cùng địa chỉ với trang web, nên cần reverse proxy chuyển API tới Kong.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Cấu trúc `src/`
+
+```
+api/          Hàm gọi backend, theo từng nhóm
+components/   Thành phần giao diện theo tính năng; ui/ là thành phần cơ bản
+pages/        Trang theo route (account, admin, seller, cart, order, payment...)
+lib/          Tiện ích
+App.jsx       Khai báo route
+index.css     Màu, font và style toàn cục
+```
+
+Quy ước giao diện: [src/docs/UI-GUIDE.md](src/docs/UI-GUIDE.md). Đổi màu tại `index.css`, không viết cứng ở từng trang.
