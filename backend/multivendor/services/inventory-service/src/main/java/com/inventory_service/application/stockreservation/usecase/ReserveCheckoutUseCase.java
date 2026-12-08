@@ -5,6 +5,9 @@ import com.inventory_service.application.stockreservation.event.InventoryFailed;
 import com.inventory_service.application.stockreservation.event.InventoryReserved;
 import com.inventory_service.application.stockreservation.port.InboxPort;
 import com.inventory_service.application.stockreservation.port.ReservationOutboxPort;
+import com.inventory_service.application.stockmovement.StockMovementRecorder;
+import com.inventory_service.application.stockmovement.StockMovementRecorder.Before;
+import com.inventory_service.domain.model.enums.StockMovementType;
 import com.inventory_service.domain.model.aggregate.Inventory;
 import com.inventory_service.domain.model.entity.StockReservation;
 import com.inventory_service.domain.repository.InventoryRepository;
@@ -27,14 +30,17 @@ public class ReserveCheckoutUseCase {
     private final StockReservationRepository reservationRepository;
     private final ReservationOutboxPort outboxPort;
     private final Clock clock;
+    private final StockMovementRecorder recorder;
 
     public ReserveCheckoutUseCase(
             InboxPort inboxPort,
             InventoryRepository inventoryRepository,
             StockReservationRepository reservationRepository,
             ReservationOutboxPort outboxPort,
-            Clock clock
+            Clock clock,
+            StockMovementRecorder recorder
     ) {
+        this.recorder = Objects.requireNonNull(recorder);
         this.inboxPort = Objects.requireNonNull(inboxPort);
         this.inventoryRepository = Objects.requireNonNull(inventoryRepository);
         this.reservationRepository = Objects.requireNonNull(reservationRepository);
@@ -141,7 +147,9 @@ public class ReserveCheckoutUseCase {
             ReserveCheckoutCommand.Item item = plan.item();
             Inventory inventory = plan.inventory();
 
+            Before before = Before.of(inventory);
             inventory.reserveStock(item.quantity(), now);
+            recorder.recordForOrder(inventory, before, StockMovementType.RESERVE, item.orderId(), now);
 
             StockReservation newReservation = StockReservation.create(
                     UUID.randomUUID(),

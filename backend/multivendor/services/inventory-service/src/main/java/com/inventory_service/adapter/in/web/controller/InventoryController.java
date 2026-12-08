@@ -33,15 +33,33 @@ public class InventoryController {
     @PatchMapping("/inventories/admin/increase-stock")
 
     public ResponseEntity<ApiResponse<InventoryResponse>> increaseStock(
-            @RequestBody IncreaseStockCommand request
+            @RequestBody IncreaseStockCommand request,
+            @RequestParam(required = false) String note,
+            Authentication actor
     ) {
         InventoryResponse response = increaseStockUseCase.execute(
-                new IncreaseStockCommand(request.variantId(), request.quantity())
+                new IncreaseStockCommand(request.variantId(), request.quantity()),
+                UUID.fromString(actor.getName()), note
         );
 
         return ResponseEntity.ok(
                 ApiResponse.success("Nhập kho thành công", response)
         );
+    }
+
+    // Seller nhập kho: cộng thêm số lượng, bắt buộc có lý do (ghi lịch sử loại INBOUND)
+    @PatchMapping("/inventories/seller/variants/{variantId}/stock/increase")
+    public ResponseEntity<ApiResponse<InventoryResponse>> sellerIncreaseStock(
+            @PathVariable UUID variantId,
+            @jakarta.validation.Valid @RequestBody SellerIncreaseStockRequest request,
+            Authentication actor
+    ) {
+        requireOwner(actor, getUseCase.getByVariantId(variantId).shopId());
+        InventoryResponse response = increaseStockUseCase.execute(
+                new IncreaseStockCommand(variantId, request.quantity()),
+                UUID.fromString(actor.getName()), request.note()
+        );
+        return ResponseEntity.ok(ApiResponse.success("Nhập kho thành công", response));
     }
 
     @PatchMapping("/inventories/seller/variants/{variantId}/stock")
@@ -56,7 +74,8 @@ public class InventoryController {
                 new AdjustStockCommand(
                         variantId,
                         request.newQuantity()
-                )
+                ),
+                UUID.fromString(actor.getName()), request.note()
         );
 
         return ResponseEntity.ok(
@@ -138,7 +157,20 @@ public class InventoryController {
 
     public record AdjustStockRequest(
             @jakarta.validation.constraints.NotNull(message = "Số lượng tồn kho không được để trống")
-            Long newQuantity
+            Long newQuantity,
+            @jakarta.validation.constraints.NotBlank(message = "Lý do điều chỉnh không được để trống")
+            @jakarta.validation.constraints.Size(max = 500, message = "Lý do tối đa 500 ký tự")
+            String note
+    ) {}
+
+    public record SellerIncreaseStockRequest(
+            @jakarta.validation.constraints.NotNull(message = "Số lượng nhập không được để trống")
+            @jakarta.validation.constraints.Positive(message = "Số lượng nhập phải lớn hơn 0")
+            Long quantity,
+
+            @jakarta.validation.constraints.NotBlank(message = "Lý do nhập kho không được để trống")
+            @jakarta.validation.constraints.Size(max = 500, message = "Lý do tối đa 500 ký tự")
+            String note
     ) {}
 
     public record AvailableStock(UUID variantId, long availableQuantity) {}

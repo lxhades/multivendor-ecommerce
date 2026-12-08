@@ -4,6 +4,9 @@ package com.inventory_service.application.stockreservation.usecase;
 import com.common.exception.DomainException;
 import com.common.exception.ErrorCode;
 import com.inventory_service.application.stockreservation.command.ConfirmReservationCommand;
+import com.inventory_service.application.stockmovement.StockMovementRecorder;
+import com.inventory_service.application.stockmovement.StockMovementRecorder.Before;
+import com.inventory_service.domain.model.enums.StockMovementType;
 import com.inventory_service.domain.model.aggregate.Inventory;
 import com.inventory_service.domain.model.entity.StockReservation;
 import com.inventory_service.domain.model.enums.ReservationStatus;
@@ -25,6 +28,7 @@ public class ConfirmReservationUseCase {
     private final InventoryRepository inventoryRepository;
     private final StockReservationRepository reservationRepository;
     private final Clock clock;
+    private final StockMovementRecorder recorder;
 
 
     @Transactional
@@ -61,9 +65,11 @@ public class ConfirmReservationUseCase {
                         ErrorCode.INVENTORY_NOT_FOUND
                 ));
 
+        Before before = Before.of(inventory);
         inventory.confirmStock(reservation.getQuantity(), now);
 
         inventoryRepository.save(inventory);
+        recorder.recordForOrder(inventory, before, StockMovementType.OUTBOUND, reservation.getOrderId(), now);
 
         return reservationRepository.update(reservation);
     }

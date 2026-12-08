@@ -3,6 +3,9 @@ package com.inventory_service.application.stockreservation.usecase;
 import com.common.exception.DomainException;
 import com.common.exception.ErrorCode;
 import com.inventory_service.application.stockreservation.command.ReserveStockCommand;
+import com.inventory_service.application.stockmovement.StockMovementRecorder;
+import com.inventory_service.application.stockmovement.StockMovementRecorder.Before;
+import com.inventory_service.domain.model.enums.StockMovementType;
 import com.inventory_service.domain.model.aggregate.Inventory;
 import com.inventory_service.domain.model.entity.StockReservation;
 import com.inventory_service.domain.repository.InventoryRepository;
@@ -22,12 +25,15 @@ public class ReserveStockUseCase {
     private final InventoryRepository inventoryRepository;
     private final StockReservationRepository reservationRepository;
     private final Clock clock;
+    private final StockMovementRecorder recorder;
 
     public ReserveStockUseCase(
             InventoryRepository inventoryRepository,
             StockReservationRepository reservationRepository,
-            Clock clock
+            Clock clock,
+            StockMovementRecorder recorder
     ) {
+        this.recorder = Objects.requireNonNull(recorder);
         this.inventoryRepository =
                 Objects.requireNonNull(inventoryRepository);
         this.reservationRepository =
@@ -66,6 +72,7 @@ public class ReserveStockUseCase {
 
         Instant now = clock.instant();
 
+        Before before = Before.of(inventory);
         inventory.reserveStock(command.quantity(), now);
 
         StockReservation reservation = StockReservation.create(
@@ -77,6 +84,7 @@ public class ReserveStockUseCase {
         );
 
         inventoryRepository.save(inventory);
+        recorder.recordForOrder(inventory, before, StockMovementType.RESERVE, command.orderId(), now);
 
         return reservationRepository.create(reservation);
     }

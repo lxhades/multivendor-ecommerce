@@ -3,6 +3,9 @@ package com.inventory_service.application.stockreservation.usecase;
 import com.common.exception.DomainException;
 import com.common.exception.ErrorCode;
 import com.inventory_service.application.stockreservation.command.ReleaseReservationCommand;
+import com.inventory_service.application.stockmovement.StockMovementRecorder;
+import com.inventory_service.application.stockmovement.StockMovementRecorder.Before;
+import com.inventory_service.domain.model.enums.StockMovementType;
 import com.inventory_service.domain.model.aggregate.Inventory;
 import com.inventory_service.domain.model.entity.StockReservation;
 import com.inventory_service.domain.model.enums.ReservationStatus;
@@ -22,12 +25,15 @@ public class ReleaseReservationUseCase {
     private final InventoryRepository inventoryRepository;
     private final StockReservationRepository reservationRepository;
     private final Clock clock;
+    private final StockMovementRecorder recorder;
 
     public ReleaseReservationUseCase(
             InventoryRepository inventoryRepository,
             StockReservationRepository reservationRepository,
-            Clock clock
+            Clock clock,
+            StockMovementRecorder recorder
     ) {
+        this.recorder = Objects.requireNonNull(recorder);
         this.inventoryRepository =
                 Objects.requireNonNull(inventoryRepository);
         this.reservationRepository =
@@ -68,9 +74,11 @@ public class ReleaseReservationUseCase {
                         ErrorCode.INVENTORY_NOT_FOUND
                 ));
 
+        Before before = Before.of(inventory);
         inventory.releaseStock(reservation.getQuantity(), now);
 
         inventoryRepository.save(inventory);
+        recorder.recordForOrder(inventory, before, StockMovementType.RELEASE, reservation.getOrderId(), now);
         return reservationRepository.update(reservation);
     }
 }

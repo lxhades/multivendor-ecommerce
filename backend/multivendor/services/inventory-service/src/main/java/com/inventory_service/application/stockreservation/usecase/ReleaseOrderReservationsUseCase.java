@@ -13,6 +13,9 @@ import java.util.UUID;
 @Service
 public class ReleaseOrderReservationsUseCase {
 
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(ReleaseOrderReservationsUseCase.class);
+
     private final InboxPort inbox;
     private final StockReservationRepository reservations;
     private final ReleaseReservationUseCase release;
@@ -34,9 +37,10 @@ public class ReleaseOrderReservationsUseCase {
 
 
         if (records.isEmpty()) {
-            throw new IllegalStateException(
-                    "Không tìm thấy bản ghi giữ chỗ: " + orderId
-            );
+            // Đơn hết hạn/hủy trước khi inventory kịp giữ hàng: không có gì để nhả. Nếu sau đó inventory
+            // mới giữ, order_service sẽ gửi lại yêu cầu nhả khi nhận InventoryReserved cho checkout đã hết hạn.
+            log.info("Bỏ qua yêu cầu nhả hàng: chưa có bản ghi giữ chỗ cho orderId={}, eventId={}", orderId, eventId);
+            return;
         }
 
         boolean claimed = inbox.tryClaim(
