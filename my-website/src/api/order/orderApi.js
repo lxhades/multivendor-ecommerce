@@ -20,7 +20,7 @@ export async function cancelBuyerOrder(id, options) {
   return data.data;
 }
 
-export async function getBestSellers(options) {
-  const { data } = await axiosClient.get("/api/orders/best-sellers", options);
+export async function getBestSellers(options, period = "WEEK") {
+  const { data } = await axiosClient.get("/api/orders/best-sellers", { ...options, params: { period } });
   return data.data;
 }

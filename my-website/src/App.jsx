@@ -24,6 +24,7 @@ const AdminCategoriesPage = lazy(() => import("./pages/admin/AdminCategoriesPage
 const AdminShopsPage = lazy(() => import("./pages/admin/AdminShopsPage.jsx"));
 const AdminUsersPage = lazy(() => import("./pages/admin/AdminUsersPage.jsx"));
 const AdminHomePage = lazy(() => import("./pages/admin/AdminHomePage.jsx"));
+const PolicyPage = lazy(() => import("./pages/policy/PolicyPage.jsx"));
 const ShopListPage = lazy(() => import("./pages/shop/ShopListPage.jsx"));
 const SearchPage = lazy(() => import("./pages/search/SearchPage.jsx"));
 const SellerReportsPage = lazy(() => import("./pages/seller/SellerReportsPage.jsx"));
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="/search/danh-muc/:categorySlug" element={<RoutePage><SearchPage /></RoutePage>} />
           <Route path="/products/:id" element={<RoutePage><ProductDetailPage /></RoutePage>} />
           <Route path="/products/:productSlug/:id" element={<RoutePage><ProductDetailPage /></RoutePage>} />
+          <Route path="/policy" element={<RoutePage><PolicyPage /></RoutePage>} />
           <Route path="/shops" element={<RoutePage><ShopListPage /></RoutePage>} />
           <Route path="/shops/:id" element={<RoutePage><ShopPage /></RoutePage>} />
           <Route path="/cart" element={<RoutePage><CartPage /></RoutePage>} />
