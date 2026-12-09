@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "@/comp
 import { productPath } from "../common/catalogPaths.js";
 import { isVideo, mediaUrls, money } from "./productHelpers.js";
 const productCardStyles = {
-  card: "group h-full min-w-0 gap-0 overflow-hidden py-0 transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-raised",
+  card: "lift group h-full min-w-0 gap-0 overflow-hidden py-0 hover:border-primary/40 hover:shadow-raised",
   link: "flex h-full flex-col rounded-xl",
   imageWrap: "grid aspect-square place-items-center overflow-hidden border-b bg-card p-3",
   image: "size-full object-contain transition-transform duration-300 motion-safe:group-hover:scale-[1.04]",

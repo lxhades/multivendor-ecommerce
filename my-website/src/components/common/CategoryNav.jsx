@@ -14,7 +14,7 @@ export default function CategoryNav() {
     return () => request.abort();
   }, []);
   if (!categories.length) return null;
-  return <nav aria-label="Danh mục" className="flex min-w-0 flex-1 gap-1 overflow-x-auto border-l pl-4">
-    {categories.map((category) => <Link key={category.id} to={categorySearchPath(category, new URLSearchParams({ categoryId: category.id, includeChildren: "true" }))} className="flex min-h-10 shrink-0 items-center rounded-lg px-3 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground">{category.name}</Link>)}
+  return <nav aria-label="Danh mục" className="flex min-w-0 flex-1 gap-1 overflow-x-auto border-l border-white/20 pl-4">
+    {categories.map((category) => <Link key={category.id} to={categorySearchPath(category, new URLSearchParams({ categoryId: category.id, includeChildren: "true" }))} className="flex min-h-10 shrink-0 items-center rounded-lg px-3 text-sm text-white/75 hover:bg-white/10 hover:text-white">{category.name}</Link>)}
   </nav>;
 }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { Minus, Plus } from "lucide-react";
 import { loadCartItem, cartError } from "./cartRequests.js";
+import { flyToCart } from "./flyToCart.js";
 import { MAX_QUANTITY, validQuantity } from "./cartModel.js";
 
 export default function AddToCart({ product, variant, availableQuantity }) {
@@ -31,7 +32,7 @@ export default function AddToCart({ product, variant, availableQuantity }) {
       if (request.signal.aborted) return;
       if (cart.add(snapshot, amount, freshStock)) {
         if (checkout) navigate("/cart?checkout=1");
-        else setQuantity("1");
+        else { flyToCart(document.querySelector("[data-fly-source]")); setQuantity("1"); }
       }
     } catch (failure) { if (!request.signal.aborted) toast.error(cartError(failure)); }
     finally { lock.current = false; if (!request.signal.aborted) setPending(false); controller.current = null; }
@@ -51,7 +52,7 @@ export default function AddToCart({ product, variant, availableQuantity }) {
     </div>
     <div className="grid gap-2 sm:grid-cols-2">
       <Button type="submit" variant="outline" size="lg" disabled={pending || !cart.ready || remaining === 0}>{pending ? "Đang kiểm tra…" : "Thêm vào giỏ"}</Button>
-      <Button type="submit" value="checkout" size="lg" disabled={pending || !cart.ready || remaining === 0} className="bg-marigold text-marigold-foreground hover:bg-marigold/90">Thêm và thanh toán giỏ</Button>
+      <Button type="submit" value="checkout" size="lg" disabled={pending || !cart.ready || remaining === 0} className="cta-glow bg-marigold text-marigold-foreground hover:bg-marigold/90">Thêm và thanh toán giỏ</Button>
     </div>
     {!cart.ready && <p className="text-sm text-muted-foreground">Vui lòng xác minh phiên tài khoản trước khi thêm vào giỏ.</p>}
     {cart.ready && remaining === 0 && availableQuantity > 0 && <p className="text-sm text-muted-foreground">Số lượng trong giỏ đã đạt tồn kho hiện có.</p>}

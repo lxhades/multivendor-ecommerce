@@ -10,7 +10,7 @@ export default function ProductGallery({ media, activeUrl, onSelect, name }) {
       {!hasMedia ? <p className="p-6 text-center text-sm text-muted-foreground">{activeUrl ? "Không tải được ảnh hoặc video này." : "Sản phẩm chưa có ảnh."}</p>
         : isVideo(activeUrl) ? <video key={activeUrl} src={activeUrl} controls preload="metadata" aria-label={`Video ${name}`} className="size-full object-contain"
           onError={() => setFailed((current) => [...current, activeUrl])}>Trình duyệt không hỗ trợ phát video.</video>
-          : <img src={activeUrl} alt={name} className="size-full object-contain" onError={() => setFailed((current) => [...current, activeUrl])} />}
+          : <img src={activeUrl} alt={name} data-fly-source className="size-full object-contain" onError={() => setFailed((current) => [...current, activeUrl])} />}
     </div>
     {media.length > 1 && <ul className="flex min-w-0 gap-2 overflow-x-auto py-1">
       {media.map((url, index) => <li key={url} className="shrink-0">

@@ -151,3 +151,48 @@
     margin: auto !important;
   }
 }
+
+/* ===== Chuyển động: chỉ animate transform/opacity; reduced-motion đã tắt ở khối trên. ===== */
+:root { --ease-out: cubic-bezier(.23, 1, .32, 1); }
+
+/* Shimmer thay cho pulse khi chờ dữ liệu. */
+@keyframes shimmer { to { background-position: -200% 0; } }
+.shimmer {
+  background: linear-gradient(100deg, var(--muted) 30%, color-mix(in srgb, var(--card) 85%, transparent) 50%, var(--muted) 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Nút CTA tỏa sáng nhẹ theo chu kỳ. */
+@keyframes cta-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--marigold) 55%, transparent); }
+  60% { box-shadow: 0 0 0 10px transparent; }
+}
+.cta-glow { animation: cta-glow 2.4s ease-out infinite; }
+.cta-glow:hover, .cta-glow:focus-visible { animation: none; }
+
+/* Giỏ hàng rung khi có món mới. */
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(11deg); } 60% { transform: rotate(-7deg); } 80% { transform: rotate(4deg); } }
+.wiggle { animation: wiggle .6s var(--ease-out); transform-origin: 50% 20%; }
+
+/* Hiện dần + trượt lên khi cuộn tới. */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); }
+.reveal[data-visible="true"] { opacity: 1; transform: none; }
+
+/* Dải logo chạy vô tận; nội dung được nhân đôi nên cuộn -50% là liền mạch. */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+
+/* Thẻ sản phẩm nổi lên khi rê chuột (chỉ thiết bị có chuột). */
+@media (hover: hover) and (pointer: fine) {
+  .lift { transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out), border-color .15s; }
+  .lift:hover { transform: translateY(-4px); }
+}
+
+/* Thanh tiến độ đọc trang và thị sai hero dùng scroll-driven animation (không JS). */
+@supports (animation-timeline: scroll()) {
+  @keyframes read-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .read-progress { position: absolute; inset: auto 0 0 0; height: 3px; background: var(--marigold); transform-origin: 0 50%; animation: read-progress linear both; animation-timeline: scroll(root); }
+  @keyframes parallax { from { transform: translateY(0) scale(1.12); } to { transform: translateY(40px) scale(1.12); } }
+  .parallax { animation: parallax linear both; animation-timeline: view(); animation-range: exit; }
+}

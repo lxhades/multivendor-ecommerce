@@ -4,6 +4,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import WorkspaceHeader from "./WorkspaceHeader.jsx";
 import Header from "./Header.jsx";
 import Footer from "./Footer.jsx";
+import ScrollButtons from "./ScrollButtons.jsx";
 import AiChatPopup from "../chat/AiChatPopup.jsx";
 
 export default function MainLayout({ auth }) {
@@ -24,6 +25,7 @@ function CartLayout({ auth, owner }) {
         
       </main>
       {!area && <Footer />}
+      <ScrollButtons />
       {/* Chỉ ở khu mua sắm; ẩn ở trang tin nhắn để không che ô nhập. */}
       {!area && auth.user?.role !== "ADMIN" && <AiChatPopup hidden={pathname === "/messages"} />}
     </div>
