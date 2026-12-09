@@ -17,3 +17,6 @@ export function validateBuyerOrder(order, buyerId, id = order?.id) {
   }
   return order;
 }
+export function vendorStage(order) {
+  return { PENDING_PAYMENT: "Chờ thanh toán", PENDING: "Chờ người bán xác nhận", CONFIRMED: "Người bán đã xác nhận", PROCESSING: "Người bán đang chuẩn bị hàng", SHIPPED: "Đã giao cho đơn vị vận chuyển", DELIVERED: "Đã giao thành công", CANCELLED: "Đơn đã hủy" }[order.orderStatus] ?? order.orderStatus;
+}

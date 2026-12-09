@@ -21,8 +21,8 @@ const tabs = [
 ];
 const ordersPageStyles = {
   page: "grid min-w-0 gap-3",
-  tabs: "flex overflow-x-auto rounded-xl border bg-card",
-  tab: "min-h-12 flex-1 shrink-0 whitespace-nowrap border-b-2 px-4 text-sm font-semibold transition-colors",
+  tabs: "flex gap-2 overflow-x-auto rounded-xl border bg-card p-2 shadow-sm",
+  tab: "flex min-h-11 flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors",
 };
 
 export default function OrdersPage() {
@@ -44,7 +44,14 @@ function BuyerOrders({ buyerId }) {
   return <div className={ordersPageStyles.page}>
     <h1 className="sr-only">Đơn mua</h1>
     <div role="group" aria-label="Lọc theo trạng thái" className={ordersPageStyles.tabs}>
-      {tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={cn(ordersPageStyles.tab, tab === key ? "border-marigold text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>{label}</button>)}
+      {tabs.map(([key, label, group]) => {
+        const count = group ? result?.orders?.filter((order) => group.includes(order.orderStatus)).length : result?.orders?.length;
+        const active = tab === key;
+        return <button key={key} type="button" aria-pressed={active} onClick={() => setTab(key)} className={cn(ordersPageStyles.tab, active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-primary/10 hover:text-primary")}>
+          {label}
+          {count > 0 && <span className={cn("min-w-6 rounded-full px-1.5 py-0.5 text-xs tabular-nums", active ? "bg-marigold text-marigold-foreground" : "bg-primary/10 text-primary")}>{count}</span>}
+        </button>;
+      })}
     </div>
     <div className="relative">
       <Search aria-hidden="true" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -53,7 +60,7 @@ function BuyerOrders({ buyerId }) {
     {!result ? <div role="status" className="grid gap-3"><span className="sr-only">Đang tải đơn hàng…</span><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
       : result.error ? <ErrorState message={result.error} onRetry={refresh} />
       : !orders.length ? <EmptyState title={result.orders.length ? "Không có đơn hàng phù hợp." : "Bạn chưa có đơn hàng nào."} description={result.orders.length ? "Thử tab khác hoặc đổi từ khóa tìm kiếm." : "Đơn đã đặt sẽ xuất hiện ở đây."}>{!result.orders.length && <Button asChild><Link to="/search">Mua sắm ngay</Link></Button>}</EmptyState>
-      : <ul className="grid gap-3">{orders.map((order) => <OrderCard key={order.id} order={order} shopName={shopNames[order.shopId]} onOpen={setSelected} />)}</ul>}
+      : <ul className="grid gap-5">{orders.map((order) => <OrderCard key={order.id} order={order} shopName={shopNames[order.shopId]} onOpen={setSelected} />)}</ul>}
     {result?.orders && <Button type="button" variant="ghost" className="justify-self-center" onClick={refresh}>Tải lại</Button>}
     {selected && <OrderDetailDialog key={selected} orderId={selected} buyerId={buyerId} onClose={() => setSelected(null)} onChanged={refresh} />}
   </div>;

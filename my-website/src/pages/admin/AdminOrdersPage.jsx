@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { getAdminOrderPage } from "../../api/order/adminOrderApi.js";
 import { authErrorMessage } from "../../components/auth/authHelpers.js";
+import StatusBadge from "../../components/common/StatusBadge.jsx";
 import { toast } from "../../components/common/toast.js";
 import {
   orderStatuses,
@@ -603,12 +604,10 @@ function AdminOrders({ adminId }) {
                           </p>
                         </td>
                         <td className={adminOrdersPageStyles.td5}>
-                          <p className={adminOrdersPageStyles.description12}>
-                            {orderStatuses[order.orderStatus] ?? order.orderStatus}
-                          </p>
-                          <p className={adminOrdersPageStyles.description7}>
-                            {paymentStatuses[order.paymentStatus] ?? order.paymentStatus}
-                          </p>
+                          <div className="flex flex-col items-start gap-1.5">
+                            <StatusBadge status={order.orderStatus}>{orderStatuses[order.orderStatus] ?? order.orderStatus}</StatusBadge>
+                            <StatusBadge status={order.paymentStatus}>{paymentStatuses[order.paymentStatus] ?? order.paymentStatus}</StatusBadge>
+                          </div>
                         </td>
                         <td className={adminOrdersPageStyles.td5}>
                           <Button variant="outline"
