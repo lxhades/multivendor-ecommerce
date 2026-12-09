@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 /** Xếp hạng công khai cho trang chủ: chỉ có mã sản phẩm và số lượng, không có doanh thu. */
@@ -21,8 +22,21 @@ public class GetWeeklyBestSellersUseCase {
         this.clock = clock;
     }
 
+    /** Khoảng thời gian xếp hạng: 7 ngày, 30 ngày hoặc toàn bộ. */
+    public enum Period { WEEK, MONTH, ALL }
+
     @Transactional(readOnly = true)
     public List<BestSellerQueryPort.BestSeller> execute() {
-        return query.topSince(clock.instant().minus(Duration.ofDays(7)), CANDIDATES);
+        return execute(Period.WEEK);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BestSellerQueryPort.BestSeller> execute(Period period) {
+        Instant since = switch (period) {
+            case WEEK -> clock.instant().minus(Duration.ofDays(7));
+            case MONTH -> clock.instant().minus(Duration.ofDays(30));
+            case ALL -> Instant.EPOCH;
+        };
+        return query.topSince(since, CANDIDATES);
     }
 }
