@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import AddressMapPicker from "../profile/AddressMapPicker.jsx";
 import { useEffect, useState } from "react";
 import { getAddresses } from "../../api/auth/addressApi.js";
 import { defaultAddressChoice, isDefaultAddress } from "./checkoutModel.js";
@@ -44,6 +45,7 @@ export function CheckoutAddressForm({ addresses, error, retry }) {
     ? selected : defaultAddressChoice(addresses);
   const saved = addresses.find((address) => String(address.addressId) === choice);
   const values = saved ? { receiver: saved.receiverName ?? "", phone: saved.phone ?? "", address: [saved.detail, saved.location].filter(Boolean).join(", ") } : draft;
+  function fillFromMap({ location, detail }) { setDraft((current) => ({ ...current, address: [detail, location].filter(Boolean).join(", ") })); }
   function update(event) { setDraft((current) => ({ ...current, [event.target.name]: event.target.value })); }
 
   return <section className="grid gap-4">
@@ -62,6 +64,7 @@ export function CheckoutAddressForm({ addresses, error, retry }) {
       <label className="grid gap-2 text-sm font-semibold text-foreground">Số điện thoại
         <Input name="phone" type="tel" autoComplete="shipping tel" className={field} value={values.phone} onChange={update} readOnly={Boolean(saved)} required pattern="0[0-9]{9}" maxLength={10} title="10 chữ số bắt đầu bằng 0" />
       </label>
+      {!saved && <AddressMapPicker onPick={fillFromMap} />}
       <label className="grid gap-2 text-sm font-semibold text-foreground sm:col-span-2">Địa chỉ nhận hàng
         <Textarea name="address" autoComplete="shipping street-address" className={field + " py-3"} rows={2} value={values.address} onChange={update} readOnly={Boolean(saved)} required maxLength={500} />
       </label>

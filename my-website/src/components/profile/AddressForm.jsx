@@ -1,10 +1,17 @@
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { isDefaultAddress } from "../checkout/checkoutModel.js";
+import AddressMapPicker from "./AddressMapPicker.jsx";
 import { toast } from "../common/toast.js";
 
 export default function AddressForm({ address, pending, onSave, onCancel }) {
+  const form = useRef(null);
+  function fillFromMap({ location, detail }) {
+    const fields = form.current?.elements;
+    if (fields) { fields.location.value = location; fields.detail.value = detail; }
+  }
   function submit(event) {
     event.preventDefault();
     if (pending) return;
@@ -15,7 +22,7 @@ export default function AddressForm({ address, pending, onSave, onCancel }) {
     }
     void onSave({ ...input, isDefault: form.get("isDefault") === "on" });
   }
-  return <form onSubmit={submit} aria-busy={pending} className="mt-5 rounded-xl border border-primary/25 bg-accent/30 p-4">
+  return <form ref={form} onSubmit={submit} aria-busy={pending} className="mt-5 rounded-xl border border-primary/25 bg-accent/30 p-4">
     <h3 className="mb-4 font-bold">{address ? "Sửa địa chỉ" : "Thêm địa chỉ mới"}</h3>
     <fieldset disabled={pending} className="grid gap-4 sm:grid-cols-2">
       <label className="grid gap-2 text-sm font-semibold">Tên người nhận
@@ -24,6 +31,7 @@ export default function AddressForm({ address, pending, onSave, onCancel }) {
       <label className="grid gap-2 text-sm font-semibold">Số điện thoại
         <Input name="phone" type="tel" autoComplete="shipping tel" defaultValue={address?.phone ?? ""} required pattern="0[0-9]{9}" maxLength={10} title="10 chữ số bắt đầu bằng 0" className="min-h-12 min-w-0 rounded-lg border border-input bg-card px-3" />
       </label>
+      <AddressMapPicker onPick={fillFromMap} />
       <label className="grid gap-2 text-sm font-semibold sm:col-span-2">Tỉnh/thành phố, quận/huyện, phường/xã
         <Input name="location" defaultValue={address?.location ?? ""} required maxLength={255} className="min-h-12 min-w-0 rounded-lg border border-input bg-card px-3" />
       </label>
